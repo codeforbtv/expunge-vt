@@ -26,7 +26,7 @@ Most of this is in [13 V.S.A. § 7607][7607]. The court's note about federal ch
 ## If sealing isn't enough
 
 - **Look for a way to expunge.** Expungement is still open for a conviction for something that isn't a crime anymore, a completed deferred sentence, or diversion. See [Which Petition](Which-Petition.md).
-- **If the case is older,** the law as it was before July 1, 2025 might still apply. See [Prior Law and Time of Plea](Prior-Law-and-Time-of-Plea.md).
+- **If the case is older,** the law as it was before July 1, 2025 might still apply. See [Prior Law and Time of Plea](Prior-Law-and-Time-of-Plea.md). The client may even be able to [seal now and make that argument later](Prior-Law-and-Time-of-Plea.md#seal-now-argue-later).
 - **If a law keeps the client from a job, a license or housing,** an order of limited relief may lift that bar, even when the record can't be cleared. See [what it can and can't do](Which-Petition.md#limited-relief-and-jobs).
 
 **Always tell the client when there's a plausible argument for expungement,** even if you won't be the one to make it. If that argument is outside the scope of your clinic or representation, say so, and suggest they explore it with another attorney.
