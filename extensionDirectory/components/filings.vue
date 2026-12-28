@@ -497,8 +497,11 @@ export default {
                 <section class="no-print disclaimer-message">
                   <template v-if="isSample"
                     >{{ petitioner.name }} is made up. Change or print anything
-                    you like: nothing here is saved, and it can’t touch a real
-                    case.</template
+                    you like: nothing here is saved. This case isn’t loaded in
+                    ExpungeVT, so you won’t see it when you click the icon. To
+                    load it yourself, open the
+                    <a href="practice.html" target="_blank">practice dockets</a
+                    >.</template
                   >
                   <template v-else
                     >Verify documents below against docket sheet to confirm

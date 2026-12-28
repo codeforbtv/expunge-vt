@@ -54,7 +54,7 @@ describe('practice dockets', () => {
 
     // The office's name is on it, and nothing from the case that's open
     const text = await sample.$eval('body', (body) => body.innerText);
-    expect(text).to.contain('Sample filings for Avery Samplewood').and.to.contain('is made up').and.to.contain('Pat Example');
+    expect(text).to.contain('Sample filings for Avery Samplewood').and.to.contain('This case isn’t loaded in ExpungeVT').and.to.contain('Pat Example');
     expect(text).to.not.match(/Frankie|9101-1-20/);
     expect(await sample.$$eval('textarea', (all) => all.map((el) => el.value).join())).to.not.contain('Frankie');
     const petitions = people[0].dockets.flatMap(({ file }) => new Set(file).size).reduce((a, b) => a + b);
