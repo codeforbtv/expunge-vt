@@ -6,7 +6,7 @@
 
 ## Is sealing enough?
 
-It may be, especially for a client who wants a job, a license or some privacy. Once a record is sealed:
+Sealing may be enough, especially for a client who wants a job, a license or some privacy. Once a record is sealed:
 
 - The person is treated as if they had never been arrested, convicted or sentenced for the offense.
 - On applications for jobs and licenses, they only have to answer questions about records that haven't been sealed.
@@ -17,19 +17,19 @@ It may be, especially for a client who wants a job, a license or some privacy. O
 - **The case file stays public until every charge on the docket is sealed.** Ask for all of them.
 - Police and prosecutors can still use the record for criminal justice purposes. A police department can also look at it when the person applies to be an officer.
 - A sealed DUI still counts as a prior if there's another one.
-- The background check for buying a gun can still see it, and the court says it may appear in other federal checks.
+- The background check for buying a gun can still see a sealed record, and the court says the record may appear in other federal checks.
 - Restitution can still be collected.
-- Another state, a federal agency or another country may still count it. If the client lives, works or wants a license somewhere else, check the rules there.
+- Another state, a federal agency or another country may still count the conviction. If the client lives, works or wants a license somewhere else, check the rules there.
 
 Most of this is in [13 V.S.A. § 7607][7607]. The court's note about federal checks is on [its page][court], and the last point is general caution.
 
 ## If sealing isn't enough
 
-- **Look for a way to expunge.** It's still open for a conviction for something that isn't a crime anymore, a completed deferred sentence, or diversion. See [Which Petition](Which-Petition.md).
+- **Look for a way to expunge.** Expungement is still open for a conviction for something that isn't a crime anymore, a completed deferred sentence, or diversion. See [Which Petition](Which-Petition.md).
 - **If the case is older,** the law as it was before July 1, 2025 might still apply. See [Prior Law and Time of Plea](Prior-Law-and-Time-of-Plea.md).
-- **If a law keeps the client from a job, a license or housing,** an order of limited relief may lift it, even when the record can't be cleared. See [what it can and can't do](Which-Petition.md#limited-relief-and-jobs).
+- **If a law keeps the client from a job, a license or housing,** an order of limited relief may lift that bar, even when the record can't be cleared. See [what it can and can't do](Which-Petition.md#limited-relief-and-jobs).
 
-**Always tell the client when there's a plausible argument for expungement,** even if you won't be the one to make it. If it's outside the scope of your clinic or representation, say so, and suggest they explore it with another attorney.
+**Always tell the client when there's a plausible argument for expungement,** even if you won't be the one to make it. If that argument is outside the scope of your clinic or representation, say so, and suggest they explore it with another attorney.
 
 ## Two common examples
 
@@ -43,7 +43,7 @@ A conviction can make it a crime to have a gun, for hunting or anything else. Fe
 
 **Expungement can lift the federal bar.** The bar doesn't cover a conviction that was "expunged, or set aside," or pardoned, unless the order itself says no guns ([18 U.S.C. § 921(a)(20), (a)(33)(B)(ii)][921]). Those sections don't mention sealing.
 
-**Whether sealing lifts it isn't settled.** We found no decision about Vermont's sealing law.
+**Whether sealing lifts the federal bar isn't settled.** We found no decision about Vermont's sealing law.
 
 - **It might.** A person whose record is sealed is treated "as if the person had never been arrested, convicted, or sentenced for the offense" ([13 V.S.A. § 7607(b)(1)][7607]). Wording like that was enough for a sealed juvenile case in *Siperek v. United States*, 270 F. Supp. 3d 1242 (W.D. Wash. 2017).
 - **It might not.** Police and prosecutors can still use a sealed record, and the gun background check can still see it (§ 7607(c)(2), (6)). A federal appeals court says the state has to "completely remove the effects" of the conviction ([*Wyoming ex rel. Crank v. United States*][crank], 539 F.3d 1236 (10th Cir. 2008)). In [*Wilburn v. ATF*][wilburn] (E.D. Mich. 2025), a Michigan conviction that had been "set aside" still counted, because courts and prosecutors could use it later.

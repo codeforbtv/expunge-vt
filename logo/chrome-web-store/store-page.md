@@ -38,7 +38,7 @@ This is the record of what [our store page](https://chromewebstore.google.com/de
 >
 > How to use it: https://codeforbtv.github.io/expunge-vt/guide/
 >
-> ExpungeVT is a project of Code for BTV, a member of the Alliance of Civic Technologists, with Vermont Legal Aid.
+> Code for BTV first made ExpungeVT with Vermont Legal Aid. It now maintains it, with insight from Vermont attorneys, including attorneys at Vermont Legal Aid and the Vermont Attorney General's Office. Code for BTV is a project of The Big Heavy World Foundation, Inc. and a member of the Alliance of Civic Technologists.
 
 ## On the store now: version 5.1.3, October 4, 2024
 

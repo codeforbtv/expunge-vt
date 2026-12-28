@@ -22,8 +22,21 @@
 
 **ExpungeVT doesn't check this.** Compare each conviction with [13 V.S.A. § 7601(4)][7601].
 
-- **Misdemeanors qualify unless they're on the list of exceptions.** It includes the [listed crimes][5301], such as domestic assault, stalking and reckless endangerment. It also includes violating an abuse prevention order, and offenses committed in a motor vehicle by someone with a commercial driver's license or permit.
-- **Felonies don't qualify unless they're on the list.** It includes many property and drug felonies, some burglaries, and any offense with an unconditional pardon.
+**Most misdemeanors qualify.** Misdemeanors that **don't** qualify include:
+
+- the [listed crimes][5301], such as domestic assault, stalking and reckless endangerment
+- violating a protective order, such as an abuse prevention order
+- voyeurism, and any offense that requires registering as a sex offender
+- cruelty to a child or an animal, and abuse or neglect of a vulnerable adult
+- hate-motivated crimes
+- any offense committed in a motor vehicle by someone with a commercial driver's license or permit
+
+**Most felonies don't qualify.** The only felonies that **do** qualify are:
+
+- **Property:** larceny, embezzlement, forgery, false pretenses, retail theft, receiving stolen property, unlawful mischief, unlawful trespass, and the others in [§ 7601(5)][7601]
+- **Drugs:** possessing, growing, selling or transporting illegal drugs. The statute doesn't name the trafficking sections.
+- **Burglary,** but not of an occupied home, unless the client was 25 or younger and wasn't carrying a dangerous weapon
+- **Any offense with an unconditional pardon** from the Governor
 
 ## Was the client under 25?
 
@@ -45,7 +58,7 @@ Each docket gets its own petition. Counts on the same docket that ask for the sa
 
 ## What ExpungeVT checks
 
-| It warns you about | It can't know |
+| ExpungeVT warns you about | ExpungeVT can't know |
 | --- | --- |
 | A wait that isn't over | Whether the crime qualifies |
 | An age that doesn't fit the petition | What the client still owes |

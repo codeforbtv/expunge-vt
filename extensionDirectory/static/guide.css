@@ -98,6 +98,11 @@ body {
   margin: 0 0 1rem 1.5rem;
   border: 0;
 }
+.guide__pages a img { /* a small logo in a link */
+  display: inline;
+  border: 0;
+  vertical-align: text-bottom;
+}
 .guide__pages table {
   width: 100%;
   border-collapse: collapse;
