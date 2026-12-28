@@ -16,7 +16,7 @@
 
 **Money owed:** restitution has to be paid first. For convictions, surcharges also have to be paid, or [waived by the court](Using-ExpungeVT.md#if-the-client-cant-pay).
 
-**Guns or Canada:** if the client cares about either one, sealing may not be enough. Read [Firearms and Canada](Firearms-and-Canada.md) before you choose.
+**The client's goal:** for some, such as hunting or visiting Canada, sealing may not be enough. Read [Client Goals](Client-Goals.md) before you choose.
 
 ## Is it a "qualifying crime"?
 
@@ -66,11 +66,30 @@ A 2026 bill, [H.566][h566], would have changed diversion records from expunged t
 
 ExpungeVT doesn't draft these, but they may still help:
 
-- **Order of limited relief** ([13 V.S.A. § 8010][8010]). It lifts a specific legal barrier to a job, license, schooling, housing or public benefits. The client can ask at any time.
-- **Certificate of restoration of rights** ([§ 8011][8011]). It lifts most of those barriers at once. The client has to wait five years after their latest conviction or release from jail or prison, whichever is later, and can't have a charge pending.
+- **Order of limited relief** ([13 V.S.A. § 8010][8010]). It lifts a specific bar in Vermont law to a job, license, schooling, housing or public benefits. The client can ask at any time. [More on this](#limited-relief-and-jobs)
+- **Certificate of restoration of rights** ([§ 8011][8011]). It lifts most of those bars at once. The client has to wait five years after their latest conviction or release from jail or prison, whichever is later, and can't have a charge pending.
 - **A pardon** from the [Governor][pardon]. The court says these are [rare][court].
 
 The first two don't clear the record, and the prosecutor has to be told about the petition. Neither is available for a conviction of a [listed crime][5301] or drug trafficking, and they can't lift sex offender registration, some driver's license suspensions, or a bar on working in law enforcement ([§ 8012][8012]).
+
+### Limited relief and jobs
+
+The order only lifts a bar that applies **automatically**, such as a rule that nobody with a certain conviction can hold a certain license. Most jobs come down to someone's choice. Even among Vermont's own rules on records and work, 45% were automatic in 2020, and the other 55% left it to an agency or employer ([2021 fact sheet][csg]).
+
+| Who decides | What the order does |
+| --- | --- |
+| **Nobody.** Vermont law bars the client automatically | It lifts the bar. The agency can still look at what the client did ([§ 8010(e)][8010]) |
+| **A State or local agency or licensing board** | It's a factor. They have to look at each person's situation, and consider the order ([§ 8008][8008]) |
+| **A private employer** | It doesn't bind them ([§ 8002(4)][8002]), so they can weigh it or ignore it. It can protect them, though. If they knew about the order and get sued over hiring the client, they can use it as evidence that they were careful ([§ 8014][8014]) |
+| **Federal law or another state's** | Nothing, unless that law allows it ([§ 8003(a)(4)][8003]) |
+
+**For a private job, sealing usually does more,** because the client doesn't have to tell the employer about a sealed record ([§ 7607(b)(2)][7607]).
+
+**What the court looks for.** The client has to show that the order would really help, that they need it to live a law-abiding life, and that it wouldn't put anyone at unreasonable risk ([§ 8010(b)][8010]). If the court says no, it can make them wait up to five years to ask again ([§ 8013(f)][8013]).
+
+**When employers can ask.** Most can't ask about a record on the first application form. When they ask later, they have to let the client explain, including what they've done since ([21 V.S.A. § 495j][495j]).
+
+**Is there an automatic bar?** Start with the [Attorney General's page][ago]. It points to a national list you can search, though that site wasn't working when we checked on December 28, 2026.
 
 ---
 
@@ -79,6 +98,7 @@ The first two don't clear the record, and the prosecutor has to be told about th
 [7601]: https://legislature.vermont.gov/statutes/section/13/230/07601
 [7602]: https://legislature.vermont.gov/statutes/section/13/230/07602
 [7603]: https://legislature.vermont.gov/statutes/section/13/230/07603
+[7607]: https://legislature.vermont.gov/statutes/section/13/230/07607
 [7609]: https://legislature.vermont.gov/statutes/section/13/230/07609
 [5119]: https://legislature.vermont.gov/statutes/section/33/051/05119
 [7041]: https://legislature.vermont.gov/statutes/section/13/221/07041
@@ -87,7 +107,15 @@ The first two don't clear the record, and the prosecutor has to be told about th
 [1431]: https://legislature.vermont.gov/statutes/section/32/017/01431
 [court]: https://www.vtcourts.gov/criminal/expungement
 [h566]: https://legislature.vermont.gov/bill/status/2026/H.566
+[8002]: https://legislature.vermont.gov/statutes/section/13/231/08002
+[8003]: https://legislature.vermont.gov/statutes/section/13/231/08003
+[8008]: https://legislature.vermont.gov/statutes/section/13/231/08008
 [8010]: https://legislature.vermont.gov/statutes/section/13/231/08010
 [8011]: https://legislature.vermont.gov/statutes/section/13/231/08011
 [8012]: https://legislature.vermont.gov/statutes/section/13/231/08012
+[8013]: https://legislature.vermont.gov/statutes/section/13/231/08013
+[8014]: https://legislature.vermont.gov/statutes/section/13/231/08014
+[495j]: https://legislature.vermont.gov/statutes/section/21/005/00495j
+[csg]: https://legislature.vermont.gov/Documents/2022/WorkGroups/Senate%20Judiciary/Bills/S.7/Witness%20Documents/S.7~Joshua%20Gaines~Employment%20Related%20Collateral%20Consequences%20in%20Vermont~2-17-2021.pdf
+[ago]: https://ago.vermont.gov/attorney-generals-office-divisions-and-unit/criminal-justice/collateral-consequences-conviction
 [pardon]: https://governor.vermont.gov/content/pardon-request

@@ -8,7 +8,7 @@ From July 1, 2012 to June 30, 2025, people could petition to **expunge** many Ve
 
 If someone pleaded guilty, or had a charge dismissed, while expungement was available, can they still ask for it? We found no Vermont Supreme Court decision that settles this.
 
-The difference matters. The file of an expunged case is destroyed ([13 V.S.A. § 7606(c)(3)][7606]). A sealed one is kept, and police and prosecutors can still use it ([§ 7607(c)(2)][7607]). That can matter for owning a gun or getting into Canada. See [Firearms and Canada](Firearms-and-Canada.md).
+The difference matters. The file of an expunged case is destroyed ([13 V.S.A. § 7606(c)(3)][7606]). A sealed one is kept, and police and prosecutors can still use it ([§ 7607(c)(2)][7607]). That can matter to a client who wants to hunt or to visit Canada. See [Client Goals](Client-Goals.md).
 
 ## Why the old law might still apply
 
@@ -30,7 +30,7 @@ The difference matters. The file of an expunged case is destroyed ([13 V.S.A. §
 - **Ask the prosecutor first.** The court still has to decide which law applies, but no one would be arguing against you.
 - **Consider asking for both:** expungement under the old law or, if the court won't grant that, sealing under the new one.
 - **Check the old conditions too.** For a conviction, that usually meant five years since the sentence was completed and no new convictions, or ten years with none recently (former § 7602(b), (c)). A DUI could be sealed but not expunged. Act 60 shows the old wording struck through.
-- **Let the client choose,** once they know the risk.
+- **Let the client choose,** once they know the risk. If this is outside the scope of your clinic or representation, tell them the argument exists, so they can explore it with another attorney.
 
 ## In ExpungeVT
 

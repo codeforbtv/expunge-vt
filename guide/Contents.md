@@ -3,9 +3,9 @@
 - [Start Here](README.md)
 - [Getting Started](Getting-Started.md)
 - [Using ExpungeVT](Using-ExpungeVT.md)
+- [Client Goals](Client-Goals.md)
 - [Which Petition](Which-Petition.md)
 - [Before You File](Before-You-File.md)
-- [Firearms and Canada](Firearms-and-Canada.md)
 - [Prior Law and Time of Plea](Prior-Law-and-Time-of-Plea.md)
 - [Settings and Your Logo](Settings-and-Your-Logo.md)
 

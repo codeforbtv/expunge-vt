@@ -71,7 +71,7 @@ Chrome has to allow this once. Go to `chrome://extensions`, click **Details** on
 
 - ExpungeVT keeps the case in Chrome, on your computer, and doesn't send it anywhere. It's erased when Chrome restarts, or when you click **Clear All**.
 - **Anyone who has a saved case file can open it** and see everything in it. The file is lightly scrambled, but only so the client's name is less likely to come up when someone searches the computer. It has no password. Store it the way you store the rest of the client's file.
-- At a clinic, tell clients what you'll do with their documents. Then keep or delete them the way your office's policy says.
+- Tell clients what you'll do with their documents. Then keep or delete them the way your office's policy says.
 
 ---
 

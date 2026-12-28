@@ -11,9 +11,9 @@ ExpungeVT is a free Chrome extension for Vermont attorneys. It reads a criminal 
 
 - [Getting Started](Getting-Started.md): install it and try it on a made-up case
 - [Using ExpungeVT](Using-ExpungeVT.md): from docket to printed petition, and where to find the dates you need
+- [Client Goals](Client-Goals.md): why they want a clear record, and whether sealing is enough
 - [Which Petition](Which-Petition.md): each petition, how long to wait, and its statute
-- [Before You File](Before-You-File.md): what to check with your client first
-- [Firearms and Canada](Firearms-and-Canada.md): two goals that sealing may not reach
+- [Before You File](Before-You-File.md): what to ask the client and the prosecutor, and what to tell the court
 - [Prior Law and Time of Plea](Prior-Law-and-Time-of-Plea.md): can an older case still be expunged?
 - [Settings and Your Logo](Settings-and-Your-Logo.md): your name, your role and your office's logo
 
