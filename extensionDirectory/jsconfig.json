@@ -1,7 +1,6 @@
 {
     "allowJs": true,
     "compilerOptions": {
-        "baseUrl": ".",
         "paths": {
             "@/*": ["./*"]
         }

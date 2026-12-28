@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import SmoothScroll from 'smooth-scroll';
 import { toRaw } from 'vue';
 
-import saveAllCountsToHtml from 'saveFile';
+import saveAllCountsToHtml from './saveFile';
 import { ageAt } from './eligibility.mjs';
 import {
   filingLabel,
