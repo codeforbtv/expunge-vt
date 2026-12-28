@@ -9,7 +9,7 @@
 5. **Type in the date each sentence was completed.** The waiting period runs from it. [Where to find it](#finding-the-completion-date-and-unpaid-fees)
 6. **Click Petitions and read every page.** You can change anything in yellow. The box at the top of a petition lists things to check, and doesn't print. Each petition also lists later charges and convictions from the dockets you added, because the court's form asks for them. You can turn that list off.
 7. **Check the client's e-mail consent**, at the top left of the Petitions page. [What it means](#e-mail-consent)
-8. **Click Print All.** A cover letter and a checkout sheet for the client come first. Then each docket has a notice of appearance and its petitions. To make a PDF, set **Destination** to **Save as PDF**.
+8. **Click Print All.** A cover letter and a checkout sheet for the client come first. Then each docket has a notice of appearance and its petitions. To make a PDF, set **Destination** to **Save as PDF**. If Chrome adds its own date and web address at the edges, open **More settings** and set **Margins** to **Default**.
 9. **File each petition** with the court in the county where the case was, and send a copy to the office that prosecuted it.
 
 **Steps 4 and 5:** two counts from one docket. The conviction and the dismissed charge need different petitions.
