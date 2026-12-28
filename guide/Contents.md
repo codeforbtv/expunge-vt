@@ -1,6 +1,7 @@
 # Contents
 
 - [Start Here](README.md)
+- [What's New in 6.0](Whats-New.md)
 - [Getting Started](Getting-Started.md)
 - [Using ExpungeVT](Using-ExpungeVT.md)
 - [Client Goals](Client-Goals.md)

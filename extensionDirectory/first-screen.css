@@ -119,6 +119,10 @@
   margin: 3px 0 0;
   font-size: 11px;
 }
+.dawn__version a {
+  font-size: 13px;
+  font-weight: 700;
+}
 
 @keyframes sunrise {
   from {

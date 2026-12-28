@@ -132,7 +132,7 @@ Its description and pictures have to be put in by hand. Copy them from [our reco
 
 **Update the guide**
 
-Check that it still matches, starting with the note at the top of its first page.
+Check that it still matches, starting with the note at the top of its first page. Then say what changed in [What's New](../guide/Whats-New.md), which the first screen links to.
 
 ## The guide
 

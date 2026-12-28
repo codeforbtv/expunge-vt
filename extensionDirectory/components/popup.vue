@@ -262,7 +262,10 @@ export default {
         ExpungeVT <span class="numeral dawn__numeral">{{ edition.numeral }}</span>
       </h1>
       <p class="dawn__tagline">{{ edition.tagline }}</p>
-      <p class="dawn__version">{{ edition.version }}</p>
+      <p class="dawn__version">
+        {{ edition.version }} |
+        <a href="guide.html#Whats-New" target="_blank">See what's new</a>
+      </p>
     </header>
 
     <div class="first-screen__actions">

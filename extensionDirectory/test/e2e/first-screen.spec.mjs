@@ -32,6 +32,13 @@ describe('the first screen', () => {
     }
   });
 
+  it('links to what is new, right under the name, in the guide', async () => {
+    const popup = await openPage('popup.html');
+    const link = await popup.$eval('.dawn__version a', (a) => [a.getAttribute('href'), a.target]);
+    expect(link).to.deep.equal(['guide.html#Whats-New', '_blank']);
+    expect(readFileSync(new URL('../../../guide/Contents.md', import.meta.url), 'utf8')).to.contain('(Whats-New.md)');
+  });
+
   it('opens nothing until the terms are accepted', async () => {
     const popup = await openPage('popup.html');
     const disabled = () => popup.$$eval('.first-screen__actions button', (buttons) => buttons.map((button) => button.disabled));
