@@ -182,7 +182,7 @@ Run `npm run build` first, then `npm test`. The browser tests need a [Chrome for
 
 GitHub lists known problems in the packages under [Security → Dependabot](https://github.com/codeforbtv/expunge-vt/security/dependabot). `npm audit --omit=dev` checks only what users install. `npm audit` adds the build and test tools.
 
-`overrides` and `resolutions` in `package.json` move two packages that mocha uses, `glob` and `minimatch`, to fixed versions. Delete both once mocha asks for `glob` 14.0.6 and `minimatch` 11.0.8, or newer, by itself.
+`overrides` in `package.json` moves two packages that mocha uses, `glob` and `minimatch`, to fixed versions. Delete it once mocha asks for `glob` 14.0.6 and `minimatch` 11.0.8, or newer, by itself.
 
 ## The 'ExpungeVT' publisher account
 This extension is deployed under a '[group publisher](https://developer.chrome.com/docs/webstore/group-publishers/)' account which provides a group account where we can grant new developers permission to publish changes to the chrome store. 

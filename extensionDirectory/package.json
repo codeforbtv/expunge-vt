@@ -46,9 +46,5 @@
       "glob": "^15.0.17",
       "minimatch": "^11.0.28"
     }
-  },
-  "resolutions": {
-    "mocha/glob": "^15.0.17",
-    "mocha/minimatch": "^11.0.28"
   }
 }
