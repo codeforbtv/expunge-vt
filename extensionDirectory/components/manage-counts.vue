@@ -211,7 +211,12 @@ export default {
         </label>
         <label class="pet-label">
           Date of Birth
-          <input class="form-control" type="date" v-model="saved.defDOB" />
+          <input
+            class="form-control"
+            type="date"
+            v-model="saved.defDOB"
+            :max="maxDate"
+          />
         </label>
       </div>
 

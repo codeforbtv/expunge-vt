@@ -321,6 +321,35 @@ describe('petitions', () => {
     }
   });
 
+  it('goes to the document that each link in the left menu names, and marks the one in view', async () => {
+    await petitionsFor({ counts: [count(), count({ county: 'Grand Isle', docketNum: '102-1-20' })] });
+    const leadsTo = (link) => page.waitForFunction((link) => {
+      const document_ = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      const { top } = document_.getBoundingClientRect();
+      const marked = document.querySelector('#filing-nav .active > a');
+      return document_.querySelector('.filing-document') && top > 60 && top < 350 && link.closest('li').contains(marked);
+    }, { polling: 50, timeout: 3000 }, link);
+
+    const links = await page.$$('#filing-nav a');
+    await leadsTo(links[0]); // it opens at the letter
+    for (const link of links.reverse()) {
+      await link.click();
+      await leadsTo(link).catch(async () => {
+        throw new Error(`"${await link.evaluate((el) => el.textContent)}" in the left menu doesn't go to its document`);
+      });
+    }
+  });
+
+  it('has a latest date, today, on every date box', async () => {
+    await saveCase({ counts: [count()] });
+    const today = new Date().toLocaleDateString('en-CA'); // 2026-12-28
+    for (const name of ['popup.html', 'manage-counts.html', 'filings.html']) {
+      page = await openPage(name);
+      const latest = await page.$$eval('input[type=date]', (boxes) => boxes.map((box) => box.max));
+      expect(new Set(latest), name).to.deep.equal(new Set([today]));
+    }
+  });
+
   it("counts only the petitions in the client's letter", async () => {
     await petitionsFor({ counts: [count()] });
     await page.click(`${petition('NoA')} .fee-check-box input[type=checkbox]`);

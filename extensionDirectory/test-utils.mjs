@@ -190,9 +190,13 @@ async function sendToPopup(message, savedLast, wait = 3000) {
 /**
  * Loads a saved docket the way "Add From Page" does, with the popup already open. The page is served
  * offline as if it were the portal, payload.js reads it, and the popup parses what payload.js sends.
+ * Returns the messages shown over the portal, if any. Say expectAdd: false for a page that adds nothing,
+ * so this doesn't wait for it to be saved.
  */
-export async function addDocket(html) {
+export async function addDocket(html, { expectAdd = true } = {}) {
     const portal = await global.browser.newPage();
+    const said = [];
+    portal.on('dialog', (dialog) => { said.push(dialog.message()); dialog.accept(); });
     await portal.setRequestInterception(true);
     portal.on('request', (request) =>
         request.url() === 'https://portal.vtcourts.gov/docket'
@@ -202,7 +206,8 @@ export async function addDocket(html) {
     await portal.goto('https://portal.vtcourts.gov/docket', { waitUntil: 'domcontentloaded' });
     const message = await runPayload(portal);
     await portal.close();
-    await sendToPopup(message, 'counts');
+    if (message) await sendToPopup(message, 'counts', expectAdd ? 3000 : 300);
+    return said;
 }
 
 /**

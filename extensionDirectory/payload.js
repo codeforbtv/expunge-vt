@@ -20,7 +20,9 @@ switch (docketData.domain) {
 
   // demo site used to test extension (see readme or codeforbtv.github.io/expunge-vt/)
   case 'htmlpreview.github.io': {
-    docketData.rawDocket = document.getElementById('roa-content').innerHTML;
+    // the portal has other pages too, such as the search results
+    docketData.rawDocket =
+      document.getElementById('roa-content')?.innerHTML ?? null;
     break;
   }
 }
@@ -28,10 +30,11 @@ switch (docketData.domain) {
 // If an expected site was not found, maybe it is being run on a local file?
 if (docketData.url.startsWith('file')) {
   let title = document.title;
-  docketData.rawDocket = document.getElementById('roa-content').innerHTML;
+  docketData.rawDocket =
+    document.getElementById('roa-content')?.innerHTML ?? null;
   if (title === 'ExpungeVT Case Record') {
     docketData.domain = 'expungeVtRecord';
-  } else {
+  } else if (docketData.rawDocket !== null) {
     let answer = window.confirm(
       'This does not look like a case file. Are you sure you want to proceed?'
     );
@@ -53,7 +56,9 @@ if (docketData.rawDocket !== null) {
    *  - a) We could bundle some message in the docketData object and handle downstream
    *  - b) We could make the popup self-aware of the active page and disallow parsing on unexpected sites
    */
-  alert("Uh oh. ExpungeVT doesn't support this site. If you are trying to load a case, open the file from your computer so it opens in Chrome and follow the instructions from there. You may need to right click or ctrl+click (on Mac) on the file to open the file in Chrome.");
+  alert(
+    'ExpungeVT can’t find a docket on this page. Open one in this tab first, then click Add From Page. If you’re trying to load a case file, open it from your computer in Chrome (you may need to right click or ctrl+click it), then click Load Case File.'
+  );
 }
 
 // docketData.domain = 'localhost';

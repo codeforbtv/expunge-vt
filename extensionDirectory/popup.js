@@ -88,6 +88,11 @@ function initListeners() {
     }
 
     function setParsedCounts() {
+      if (!parsedData) return; // getOdysseyPetitionerInfo has said why
+      if (!parsedData.counts.length) {
+        alert('ExpungeVT found no criminal charges on this docket, so there’s nothing to add.');
+        return;
+      }
       chrome.storage.local.get('counts', function (result) {
         combinedData = appendDataWithConfirmation(parsedData, result.counts);
         saveAndShow({ counts: combinedData });
@@ -135,28 +140,19 @@ function appendDataWithConfirmation(newData, oldData) {
     return oldData;
   }
 
-  let returnData = oldData;
-  let newCounts = newData.counts;
-  let totalNumMatchingExistingCounts = 0;
-  for (count in newCounts) {
-    let currentCount = newCounts[count];
-    devLog(currentCount.uid);
-    let numMatchingExistingCounts = oldData.counts.filter(
-      (count) => count.uid === currentCount.uid
-    ).length;
-    if (numMatchingExistingCounts == 0) {
-      returnData.counts.push(currentCount);
-      totalNumMatchingExistingCounts += numMatchingExistingCounts;
-    }
-  }
-
-  if (totalNumMatchingExistingCounts > 0) {
+  const added = newData.counts.filter(
+    ({ uid }) => !oldData.counts.some((count) => count.uid === uid)
+  );
+  const total = newData.counts.length;
+  if (!added.length) {
+    alert('This docket is already loaded, so nothing was added.');
+  } else if (added.length < total) {
     alert(
-      `${totalMatchCount} counts matched existing counts and were not added.`
+      `Already loaded: ${total - added.length} of this docket’s ${total} counts. The rest were added.`
     );
   }
 
-  return returnData;
+  return { ...oldData, counts: [...oldData.counts, ...added] };
 
   function isSamePetitioner() {
     let oldName = oldData['defName'];

@@ -574,10 +574,7 @@ export default {
                         </p>
                         <ul>
                           <li>Client Checkout Sheet</li>
-                          <span
-                            v-for="group in filings"
-                            v-bind:id="group.county"
-                          >
+                          <span v-for="group in filings">
                             <li>
                               {{numWithoutNOAs(group.filings)}}
                               <span v-if="numWithoutNOAs(group.filings) > 1"

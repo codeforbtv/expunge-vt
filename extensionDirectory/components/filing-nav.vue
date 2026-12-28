@@ -45,7 +45,7 @@ export default {
         </li>
         <br>
         <li v-for="group in filings" class="filing-nav__parent-link">
-          <a href v-bind:href="'#'+group.county">{{group.county}}</a>
+          <a v-bind:href="'#'+group.county">{{group.county}}</a>
           <ol>
             <li v-for="filing in group.filings" class="filing-nav__child-link" v-bind:class="'petition-type__'+filing.type">
               <a v-bind:href="'#'+filing.id" v-bind:class="'petition-type__'+filing.type">{{filing.label}}</a>

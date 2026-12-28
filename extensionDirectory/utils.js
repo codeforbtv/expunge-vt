@@ -325,7 +325,7 @@ export function initScrollDetection() {
   scrollSpy = new Gumshoe('#filing-nav a', {
     nested: true,
     nestedClass: 'active-parent',
-    offset: 200, // how far from the top of the page to activate a content area
+    offset: 350, // how far from the top of the window a document can start and still be the current one
     reflow: true, // will update when the navigation chages (eg, user adds/changes a petition, or consolidates petitions/NOAs)
   });
 }

@@ -85,15 +85,43 @@ describe('reading a docket', () => {
     }
   });
 
-  it('adds a second docket for the same person, and skips one that is already loaded', async () => {
+  it('adds a second docket for the same person, skips what is already loaded, and says so', async () => {
     await saveCase({ counts: [] });
     const popup = await openPage('popup.html');
+    const said = [];
+    popup.on('dialog', (dialog) => { said.push(dialog.message()); dialog.accept(); });
     await clearCase(popup);
-    const first = docketPage({ ...person, counts: [charge()] });
-    await addDocket(first);
-    await addDocket(first);
-    await addDocket(docketPage({ ...person, caseNumber: '55-2-14 Cncr', county: 'Chittenden', counts: [charge()] }));
-    expect((await savedCase(popup)).counts.counts.map((c) => `${c.docketNum} ${c.county}`)).to.deep.equal(['24-CR-01234 Windsor', '55-2-14 Chittenden']);
+    const loaded = async () => (await savedCase(popup)).counts.counts.map((c) => `${c.docketNum} ${c.description}`);
+    const [theft, trespass] = [charge(), charge({ description: 'TRESPASS' })];
+
+    await addDocket(docketPage({ ...person, counts: [theft] }));
+    expect(said).to.deep.equal([]);
+    await addDocket(docketPage({ ...person, counts: [theft] }), { expectAdd: false });
+    expect(said.splice(0)).to.deep.equal(['This docket is already loaded, so nothing was added.']);
+    expect(await loaded()).to.deep.equal(['24-CR-01234 RETAIL THEFT']);
+
+    await addDocket(docketPage({ ...person, counts: [theft, trespass] })); // a charge was added since
+    expect(said.splice(0)).to.deep.equal(['Already loaded: 1 of this docket’s 2 counts. The rest were added.']);
+    await addDocket(docketPage({ ...person, caseNumber: '55-2-14 Cncr', county: 'Chittenden', counts: [theft] }));
+    expect(said).to.deep.equal([]);
+    expect(await loaded()).to.deep.equal(['24-CR-01234 RETAIL THEFT', '24-CR-01234 TRESPASS', '55-2-14 RETAIL THEFT']);
+    await popup.close();
+  });
+
+  it('says why it added nothing from a page with no docket, or a docket with no charges', async () => {
+    await saveCase({ counts: [] });
+    const popup = await openPage('popup.html');
+    const said = [];
+    popup.on('dialog', (dialog) => { said.push(dialog.message()); dialog.accept(); });
+    await clearCase(popup);
+
+    const overThePage = await addDocket('<h1>Search results</h1>', { expectAdd: false });
+    expect(overThePage.join()).to.contain('ExpungeVT can’t find a docket on this page.');
+    const noCharges = docketPage({ ...person, counts: [charge()] }).replace(/<tbody>[^]*?<\/tbody>/, '<tbody></tbody>');
+    expect(await addDocket(noCharges, { expectAdd: false })).to.deep.equal([]);
+    expect(said).to.deep.equal(['ExpungeVT found no criminal charges on this docket, so there’s nothing to add.']);
+    expect((await savedCase(popup)).counts).to.equal(undefined);
+    expect(popup.errors).to.deep.equal([]);
     await popup.close();
   });
 });
