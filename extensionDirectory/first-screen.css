@@ -1,30 +1,13 @@
 /*
- * The popup's first screen, shown until there are counts to work on. Its colors are the logo's:
- * --sun is for the sun and what it lights up, --paper for lettering and plates, both on --steel.
+ * The popup's first screen, shown until there are counts to work on. The colors, the plates and the
+ * switch are in static/theme.css. Orange (--sun) is for the sun and what it lights up.
  */
-@font-face {
-  font-family: 'Alfa Slab One';
-  src: url('/fonts/AlfaSlabOne.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Black Ops One';
-  src: url('/fonts/BlackOpsOne.woff2') format('woff2');
-}
-
 .first-screen {
-  --sun: #ff6b3d;
-  --steel: #1f2a37;
-  --paper: #fff1dc;
-  --faint: rgba(255, 241, 220, 0.45);
-  color: var(--paper);
-  background: var(--steel);
+  color: var(--ink);
+  background: var(--ground);
   font-size: 13px;
   line-height: 1.35;
   overflow: hidden;
-}
-/* The popup's gray frame is for the white screens */
-body:has(.first-screen)::before {
-  display: none;
 }
 .first-screen a {
   color: inherit;
@@ -35,7 +18,6 @@ body:has(.first-screen)::before {
 .first-screen a i {
   color: var(--sun);
 }
-.first-screen :is(a, button, input):focus-visible,
 .terms__input:focus-visible + .checkmark {
   outline: 2px solid var(--sun);
   outline-offset: 2px;
@@ -47,6 +29,21 @@ body:has(.first-screen)::before {
   position: relative;
   padding-top: 8px;
   text-align: center;
+}
+.dawn__guide,
+.dawn__switch {
+  position: absolute;
+  top: 12px;
+  z-index: 1;
+}
+.first-screen .dawn__guide {
+  left: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  text-decoration: none;
+}
+.dawn__switch {
+  right: 20px;
 }
 /* Beams of light, spreading from where the sun meets the horizon */
 .dawn::before {
@@ -97,22 +94,8 @@ body:has(.first-screen)::before {
   margin: 2px 0 0;
   font: 400 46px/1 'Alfa Slab One', Rockwell, serif;
 }
-/* A steel plate, bolted on a little crooked */
-.dawn__numeral {
-  padding: 5px 17px 3px;
-  border-radius: 3px;
-  color: var(--steel);
-  background: var(--bolts), var(--sun);
-  --bolts: radial-gradient(circle, var(--steel) 2.2px, transparent 2.8px) 0 0 /
-      14px 14px no-repeat,
-    radial-gradient(circle, var(--steel) 2.2px, transparent 2.8px) 100% 0 / 14px
-      14px no-repeat,
-    radial-gradient(circle, var(--steel) 2.2px, transparent 2.8px) 0 100% / 14px
-      14px no-repeat,
-    radial-gradient(circle, var(--steel) 2.2px, transparent 2.8px) 100% 100% /
-      14px 14px no-repeat;
-  font: 400 54px/1 'Black Ops One', 'Alfa Slab One', sans-serif;
-  transform: rotate(7deg);
+.dawn .dawn__numeral {
+  font-size: 54px;
   animation: bolt-on 0.35s 1s cubic-bezier(0.3, 0, 0.3, 1.5) backwards;
 }
 .dawn__tagline {
@@ -178,43 +161,15 @@ body:has(.first-screen)::before {
   gap: 10px;
   margin: 10px 20px 0;
 }
-/* A riveted plate. The buttons are blank until the terms are accepted. */
-.plate {
-  --rivet: radial-gradient(circle, var(--steel) 1.6px, transparent 2.1px);
-  border-radius: 4px;
-  background: var(--rivet) 0 0 / 12px 12px no-repeat,
-    var(--rivet) 100% 0 / 12px 12px no-repeat,
-    var(--rivet) 0 100% / 12px 12px no-repeat,
-    var(--rivet) 100% 100% / 12px 12px no-repeat, var(--paper);
-}
-button.plate {
+/* The buttons are blank until the terms are accepted */
+.first-screen__actions .plate {
+  --corner: 12px;
   padding: 9px 6px 8px;
-  border: 2px solid var(--paper);
-  color: var(--steel);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.2;
-  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
-.plate i {
+.first-screen__actions i {
   display: block;
   margin-bottom: 4px;
   font-size: 17px;
-}
-button.plate:hover:enabled {
-  border-color: var(--sun);
-  background-color: var(--sun);
-  box-shadow: 0 0 20px rgba(255, 107, 61, 0.45);
-}
-button.plate:active:enabled {
-  transform: translateY(1px);
-}
-button.plate:disabled {
-  --rivet: radial-gradient(circle, var(--faint) 1.6px, transparent 2.1px);
-  border-color: var(--faint);
-  color: rgba(255, 241, 220, 0.65);
-  background-color: transparent;
-  cursor: not-allowed;
 }
 
 .terms {
@@ -325,10 +280,17 @@ button.plate:disabled {
   gap: 10px;
 }
 .partners .plate {
+  --plate: var(--paper); /* light in both modes, for the logos */
+  --mark: var(--steel);
+  --corner: 12px;
   display: grid;
   place-items: center;
   height: 40px;
   isolation: isolate;
+}
+[data-theme='light'] .partners .plate {
+  --plate: #fff;
+  box-shadow: 0 0 0 1px var(--line);
 }
 .partners img {
   mix-blend-mode: multiply; /* their white backgrounds take the plate's color */

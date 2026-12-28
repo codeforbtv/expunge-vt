@@ -1,162 +1,106 @@
+/*
+ * The popup once there are counts. The first screen is in first-screen.css, and the colors, the bar
+ * and the plates are in static/theme.css.
+ */
 body {
   width: 475px;
-  height: 800px;
-  height: auto;
-  box-sizing: border-box;
 }
-
-body:before {
+/* A frame, so the popup stands out from a page of the same color behind it */
+body::before {
   content: '';
-  border: 2px solid grey;
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   z-index: 1000;
+  border: 2px solid var(--faint);
   pointer-events: none;
 }
-button {
-  outline: none;
-}
-
-.pet-label,
-.pet-details {
-  margin: 0;
-}
-
-#edit-petitioner {
-  margin-left: 20px;
-  height: 30px;
-}
-.pet-item .btn {
-  padding: 0 0.5rem;
-}
-.pet-detail {
-  padding: 0px 5px 0px 5px;
-  word-break: break-all;
-  width: 60%;
-}
-p.pet-detail {
-  margin: 0;
-}
-.pet-item {
-  display: flex;
-  margin-top: 5px;
-  align-items: baseline;
-}
-
-.pet-label {
-  flex: 0 0 85px;
-  padding-left: 15px;
+.active-state {
   font-size: 14px;
-  font-weight: bold;
 }
-.pet-label-info {
-  width: 100%;
-  padding-left: 15px;
-  padding-right: 15px;
-  font-size: 14px;
-  font-weight: bold;
+
+/* Stays put while the counts scroll */
+.active-state .brand-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 56px;
+  padding: 0 14px 0 10px;
+}
+.active-state .brand-bar .numeral {
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+.active-state .brand-bar .plate {
+  padding: 3px 12px;
+  font-size: 13px;
+}
+
+.heading {
   display: flex;
-  flex-direction: column;
-  text-decoration: none;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 14px 6px;
 }
-
-.pet-label-info a,
-.pet-label-info a:hover,
-.pet-label-info a:link,
-.pet-label-info a:active,
-.pet-label-info a:visited {
-  text-decoration: none;
+.heading h2 {
+  margin: 0;
+  font: 400 16px/1.3 'Alfa Slab One', Rockwell, serif;
 }
-
-.pet-label-info .card {
-  display: block;
-}
-
 .fa-exclamation-triangle {
-  color: red;
-}
-
-.pet-detail[contenteditable='true'] {
-  outline: 1px solid black;
-}
-.count-cards {
-  margin-bottom: 15px;
-}
-
-.accordion {
-  white-space: normal;
-  text-decoration: none !important;
-}
-
-.inset {
-  padding-left: 2px;
-  padding-right: 2px;
-}
-#bottomText {
-  position: relative;
-  font-size: 0.75rem;
-  z-index: 100;
-}
-
-.popTop {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
+  color: var(--bad);
 }
 
 #defendantInfo {
-  width: 70%;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px 10px;
+  margin: 0 14px;
+}
+#defendantInfo label {
+  grid-column: span 3;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+#defendantInfo .wide {
+  grid-column: span 4;
+}
+#defendantInfo .narrow {
+  grid-column: span 2;
 }
 
-#logoDiv {
-  display: flex;
-  flex-direction: column;
+.actions {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 10px;
+  margin: 12px 14px 0;
+}
+
+#bottomText {
+  margin: 12px 14px;
+  font-size: 12px;
   text-align: center;
-  justify-content: flex-start;
-  align-items: center;
-  width: 25%;
+}
+.reset-settings {
+  color: var(--soft-ink);
+  cursor: pointer;
+}
+.reset-settings:hover {
+  color: var(--ink);
 }
 
-#logoDiv .logos {
-  width: 50px;
-}
+/* ---- One card for each count ---- */
 
-#mainButtonDiv {
-  position: relative;
-  z-index: 0;
+.card {
+  margin: 0 14px 8px;
 }
-
-.card-header__disposition-date {
-  margin-bottom: 0.4rem;
-  font-size: 14px;
-  text-align: left;
+.card .card-header {
+  padding: 8px;
 }
-
-.section-label {
-  margin: 5px 10px;
-  font-weight: bold;
+.card .card-body {
+  padding: 8px;
 }
-
-hr {
-  margin-top: 2px !important;
-}
-
-.dates-box {
-  display: flex;
-  flex-direction: row;
-}
-
-.single-date {
-  outline: 1px solid blue;
-  padding: 2px;
-}
-
-.card-body {
-  padding: 0.5rem !important;
-  font-size: 14px;
+.card-body p {
+  margin: 1px 0;
 }
 .card-body .row {
   margin: 0 -6px;
@@ -168,91 +112,20 @@ hr {
 .sentence-completed {
   display: flex;
   align-items: center;
-  margin: 0.5rem 0 0;
+  margin: 8px 0 0;
 }
 .sentence-completed input {
   width: auto;
-  margin: 0 0.5rem;
+  margin: 0 8px;
 }
 
-.card-body p {
-  display: flex;
-  flex-direction: row;
-  margin: 1px !important;
-}
-
-.card-body .table th,
-.card-body .table td {
-  padding: 4px;
-}
-
-.clear-data {
-  width: 100px;
-  margin-bottom: 3px;
-  margin: 10px 5px 10px 5px;
-  align-self: center;
-}
-.reset-settings {
-  font-weight: 500;
-  color: #777777;
-  cursor: pointer;
-}
-.reset-settings:hover {
-  color: #222222;
-}
-.button-div {
-  display: flex;
-  flex-direction: row;
-  width: auto;
-  justify-content: center;
-  margin: 15px 10px 5px 10px;
-  text-align: center;
-}
-
-.button-div button {
-  margin: 5px;
-}
-
-.add-docket-info {
-  width: 158px;
-}
-
-.create-documents {
-  width: 250px;
-}
-
-/* Count Cards */
-.card {
-  margin-bottom: 0.5rem;
-}
-.card .card-header {
-  padding: 0.5rem;
-  -webkit-appearance: none;
-  cursor: pointer;
-}
-.card-header__column {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
 .card-header__title-row {
-  position: relative;
   display: flex;
-  flex-direction: row;
-  align-content: stretch;
   justify-content: space-between;
-  width: 100%;
-  text-align: left;
-  margin-bottom: 0.25rem;
+  margin-bottom: 4px;
 }
 .card-header__title-row p {
-  margin-bottom: 0;
-}
-.card-header__title-row .btn {
-  white-space: normal;
-  text-align: left;
-  padding: 0;
+  margin: 0;
 }
 .card-header__meta-data {
   flex: 1;
@@ -262,64 +135,32 @@ hr {
 /* Wide enough for the longest choice that isn't stipulated */
 .card-header__select {
   flex: 0 0 250px;
-  margin-left: 0.5rem;
+  margin-left: 8px;
 }
 .card-header__select select {
-  width: 100%;
-  font-size: 0.8rem;
+  font-size: 13px;
 }
-
-.card-header__bottom-row {
-  display: flex;
-  flex-direction: row;
+.card-header__disposition-date {
+  margin-bottom: 6px;
 }
 
 .card-header__pills-row {
   display: flex;
-  flex-direction: row;
   flex-wrap: wrap;
-  row-gap: 4px;
-  margin: 0;
+  gap: 4px 5px;
 }
-.card-header__bottom-row i {
-  color: Red;
-}
-
-.card-header__description {
-  text-decoration: none !important;
-  color: black !important;
-}
-
-.card-header__description.btn-link:hover {
-  text-decoration: none !important;
-  color: black !important;
-}
-
-/* Pills */
-
 .pill {
-  min-width: 50px;
-  white-space: nowrap;
-  font-size: 0.75rem;
-  font-weight: bold;
-  text-transform: uppercase;
-}
-.pill.pill--rounded {
+  padding: 0 6px;
+  border: 2px solid;
   border-radius: 500px;
-  margin: 0;
-  padding: 0;
-  margin-right: 5px;
-  padding: 0px 5px 0px 5px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-
-.pill.pill--outline-green {
-  border: 2px solid #2fa54a;
-  color: #2fa54a;
-  background-color: transparent;
+.pill--outline-green {
+  color: var(--good);
 }
-
-.pill.pill--outline-black {
-  border: 2px solid #555;
-  color: #555;
-  background-color: transparent;
+.pill--outline-black {
+  color: var(--soft-ink);
 }

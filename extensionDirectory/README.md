@@ -58,12 +58,19 @@ The remaining files have various purposes:
 - `components.js` holds the vue components (used only for rendering purposes)
 - `csv.js` some helper functions for letting users download a csv
 - `disclaimer.html` holds the Terms & Conditions
+- `theme.css` and `theme.js` give every page the same look, in light or dark
+- `guide.html/js/css` and `guide-text.mjs` show [the guide](#the-guide)
+- `online-copy.json` is a copy of what the client's letter needs from [the online file](#the-online-file)
 
 ```
 │   ├── ...
 │   ├── components.js
 │   ├── csv.js
-│   └── disclaimer.html
+│   ├── disclaimer.html
+│   ├── guide.html
+│   ├── online-copy.json
+│   ├── theme.css
+│   └── theme.js
 ```
 
 ## Supporting Libraries
@@ -117,13 +124,23 @@ In the Developer Dashboard, click the 'Package' nav link on the left and pick ou
 
 Its description and pictures have to be put in by hand. Copy them from [our record of the page](../logo/chrome-web-store/store-page.md), and keep that record up to date.
 
-**Update the wiki**
+**Update the guide**
 
-Check that it still matches, starting with the note at the top of its Home page.
+Check that it still matches, starting with the note at the top of its first page.
 
-## The wiki
+## The guide
 
-[The wiki](https://github.com/codeforbtv/expunge-vt/wiki) has its own git repository. To edit it, run `git clone https://github.com/codeforbtv/expunge-vt.wiki.git wiki` in the main folder of this repo, which ignores that folder. A push there is public right away. Take its pictures from the practice dockets, never a real case.
+The Guide button shows the Markdown files in [`guide/`](../guide/README.md). The extension reads them from this repo's `master` branch, so **a change is live a few minutes after it's committed to `master`**, with no new release. You can edit them right on GitHub.
+
+* To add a page, list it in `Contents.md`, which is the menu.
+* Every version from 6.0 on shows the same guide. If something needs a newer version, say which.
+* Take pictures from the practice dockets, never a real case.
+* Each release includes a copy, shown when GitHub can't be reached.
+* The same pages are on [the project's website](https://codeforbtv.github.io/expunge-vt/guide/).
+
+## The online file
+
+The first screen's message, dated announcements, the wording of the client's letter and the courts' phone numbers come from [`config/adminConfig.json`](https://github.com/codeforbtv/expungeVT-admin/blob/master/config/adminConfig.json) in another repo. A change there reaches everyone the next time they open the extension. If it changes the letter or a phone number, make the same change in `static/online-copy.json`, which is used when the online file can't be reached.
 
 ## Logo
 

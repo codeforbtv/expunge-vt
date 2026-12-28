@@ -13,7 +13,7 @@ import {
   isStipulated,
   updateSavedCase,
 } from './filing-types.mjs';
-import { defaultSettings } from './store.mjs';
+import { defaultSettings, useDataStore } from './store.mjs';
 
 let duration = require('dayjs/plugin/duration');
 dayjs.extend(duration);
@@ -21,6 +21,7 @@ dayjs.extend(duration);
 export function autoExpand(field) {
   if (field === undefined) return;
   if (field.style === undefined) return;
+  if (!field.offsetParent) return; // hidden, so there's nothing to measure yet
   // Reset field height
 
   field.style.height = 'inherit';
@@ -376,11 +377,41 @@ export function loadAll(vueApp, callback) {
 }
 
 function loadSettings(vueApp) {
-  const savedSettings = JSON.parse(
-    localStorage.getItem('localExpungeVTSettings') || 'null'
+  const { footer1, footer2, ...savedSettings } = JSON.parse(
+    localStorage.getItem('localExpungeVTSettings') || '{}'
   );
+  // Before version 6 the footer was two lines, with dashes around each
+  if (footer1 !== undefined && savedSettings.footer === undefined) {
+    savedSettings.footer = [footer1, footer2]
+      .map((line) => (line || '').replace(/^[\s-]+|[\s-]+$/g, ''))
+      .filter(Boolean)
+      .join(' | ');
+  }
   // start from the defaults, so a setting added since the last visit has a value
   vueApp.settings = { ...defaultSettings(), ...savedSettings };
+}
+
+/**
+ * The letter's wording, the courts' phone numbers and the first screen's messages are read online, so
+ * they can change without a new version. The extension has a copy of what the letter needs, used first,
+ * so nothing is missing from a letter while the online file is on its way or if it can't be reached.
+ */
+export async function loadOnlineFile() {
+  const store = useDataStore();
+  const online = 'https://raw.githubusercontent.com/codeforbtv/expungeVT-admin/master/config/adminConfig.json';
+  for (const address of ['online-copy.json', online]) {
+    try {
+      const data = await (await fetch(address)).json();
+      // on top of what's there, so a part that's missing from the online file still has the copy's
+      store.countiesContact = { ...store.countiesContact, ...data.countyContacts };
+      store.roleCoverLetterText = { ...store.roleCoverLetterText, ...data.roleText };
+      store.stipDef = data.stipDefinition || store.stipDef;
+      store.popupHeadline = data.expungeHeadline;
+      store.notices = currentNotices(data.notices);
+    } catch (error) {
+      devLog(error);
+    }
+  }
 }
 
 export function linesBreaksFromArray(array) {
@@ -571,6 +602,20 @@ export function proSeFromRole(preparerRole) {
     return true;
   }
 }
+
+/**
+ * A computed value for any component with `responses`: does the client agree to get papers by
+ * e-mail? Yes, until someone says no. It's kept with the case, so it never carries over to the
+ * next client.
+ */
+export const emailConsent = {
+  get() {
+    return this.responses.emailConsent ?? true;
+  },
+  set(answer) {
+    this.responses.emailConsent = Boolean(answer);
+  },
+};
 
 /** 6 is "VI". Good up to 39, which is a lot of versions. */
 export function romanNumeral(number) {

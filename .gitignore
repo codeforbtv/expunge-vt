@@ -80,6 +80,3 @@ ExpungeVT-*.zip
 
 # dockets waiting for a second check that nothing identifying is left
 sampleDocketHTML/unchecked/
-
-# The wiki has its own repository. A copy of it can sit here while someone edits it.
-/wiki/

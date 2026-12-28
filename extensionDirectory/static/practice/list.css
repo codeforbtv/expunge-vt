@@ -1,62 +1,19 @@
-/* The list of practice dockets, in the colors of the popup's first screen (first-screen.css) */
-@font-face {
-  font-family: 'Alfa Slab One';
-  src: url('/fonts/AlfaSlabOne.woff2') format('woff2');
-}
-
-:root {
-  --sun: #ff6b3d;
-  --steel: #1f2a37;
-  --paper: #fff1dc;
-}
+/* The list of practice dockets. Its colors, banner and lettering are in ../theme.css. */
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  padding: 0 24px 48px;
-  color: var(--paper);
-  background: var(--steel);
   font: 16px/1.5 system-ui, sans-serif;
 }
-header {
-  position: relative;
-  margin: 0 -24px 32px;
-  padding: 24px 24px 20px;
-  border-bottom: 4px solid var(--sun);
-  text-align: center;
-  overflow: hidden;
-}
-/* Beams of light from the horizon, as on the first screen */
-header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-conic-gradient(
-    from -5deg at 50% 100%,
-    var(--sun) 0 10deg,
-    transparent 0 20deg
-  );
-  -webkit-mask-image: radial-gradient(circle at 50% 100%, #000, transparent 70%);
-  opacity: 0.14;
-}
-header > * {
-  position: relative;
-}
-header img {
-  height: 130px;
-}
-h1 {
-  margin: 4px 0 0;
-  font: 400 44px/1.1 'Alfa Slab One', Rockwell, serif;
-}
-header p {
+.banner p {
   margin: 8px 0 0;
   font-size: 18px;
 }
 main {
-  max-width: 1120px;
-  margin: 0 auto;
+  max-width: 1168px;
+  margin: 32px auto 48px;
+  padding: 0 24px;
 }
 .steps {
   max-width: 760px;
@@ -78,14 +35,15 @@ main {
   align-items: start;
 }
 .plate {
-  --rivet: radial-gradient(circle, var(--steel) 2.4px, transparent 3px);
+  --plate: var(--paper);
+  --mark: var(--steel);
+  --corner: 20px;
   padding: 20px 28px;
-  border-radius: 5px;
   color: var(--steel);
-  background: var(--rivet) 0 0 / 20px 20px no-repeat,
-    var(--rivet) 100% 0 / 20px 20px no-repeat,
-    var(--rivet) 0 100% / 20px 20px no-repeat,
-    var(--rivet) 100% 100% / 20px 20px no-repeat, var(--paper);
+}
+[data-theme='light'] .plate {
+  --plate: #fff;
+  box-shadow: 0 0 0 1px var(--line);
 }
 h2 {
   margin: 0;
@@ -141,13 +99,10 @@ td {
   text-align: left;
   vertical-align: top;
 }
-a {
+a,
+a:hover {
   color: inherit;
   text-underline-offset: 2px;
-}
-:is(a, summary):focus-visible {
-  outline: 3px solid var(--sun);
-  outline-offset: 2px;
 }
 footer {
   max-width: 760px;

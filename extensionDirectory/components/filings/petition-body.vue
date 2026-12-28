@@ -3,7 +3,7 @@ import { storeToRefs } from 'pinia';
 import { useDataStore } from '../../store.mjs';
 import { ageAt, isDate, isMotorVehicleOffense, laterCounts } from '../../eligibility.mjs';
 import { findType } from '../../filing-types.mjs';
-import { dateFormatSimple, proSeFromRole } from '../../utils';
+import { dateFormatSimple, emailConsent, proSeFromRole } from '../../utils';
 import filingFooter from '../filing-footer.vue';
 import checkBox from './check-box.vue';
 import countDates from './count-dates.vue';
@@ -28,6 +28,7 @@ export default {
     return { settings, saved, responses };
   },
   computed: {
+    emailConsent,
     type() {
       return findType(this.filing.type);
     },
@@ -477,8 +478,8 @@ export default {
         instead of by mail. I consent to receive documents from the other parties at the email provided
         below:
         <span class="court-form__yes-no">
-          <check-box v-model="settings.emailConsent" :value="true">YES</check-box>
-          <check-box :model-value="!settings.emailConsent" @update:model-value="settings.emailConsent = false"
+          <check-box v-model="emailConsent" :value="true">YES</check-box>
+          <check-box :model-value="!emailConsent" @update:model-value="emailConsent = false"
             >NO</check-box
           >
         </span>

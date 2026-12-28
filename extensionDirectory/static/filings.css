@@ -29,19 +29,10 @@ a.btn {
   max-width: 50%;
   margin: auto;
 }
-.no-filings .btn {
+.no-filings .plate {
   margin-top: 0.75rem;
 }
 
-.disclaimer {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: left;
-  padding: 4rem;
-  max-width: 800px;
-  margin: auto;
-}
 .disclaimer-message {
   max-width: 65rem;
   width: 70%;
@@ -50,8 +41,9 @@ a.btn {
   margin-right: auto;
   margin-top: 2rem;
   padding: 1rem 1.5rem;
+  border: 1px solid var(--line);
   border-radius: 4px;
-  background-color: #eee;
+  background-color: var(--panel);
 }
 
 /* reset page font sizes */
@@ -59,48 +51,6 @@ a.btn {
 .page h1 {
   margin-bottom: 0;
   font-size: 20px;
-}
-
-/* Fixed position header bar */
-
-.header-bar {
-  position: fixed;
-  display: flex;
-  align-items: center;
-  background: #222;
-  color: #fff;
-  min-height: 60px;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  padding: 0.6rem 0.8rem;
-}
-.header-bar-wrapper {
-  height: 60px;
-  position: relative;
-}
-.header-bar h1 {
-  font-size: 1.5rem;
-  margin: 0;
-  padding: 0;
-  margin-right: 1rem;
-  flex-grow: 1;
-}
-.header-bar__controls {
-  flex-grow: 0;
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-}
-.header-bar__controls label {
-  margin: 0 0.75rem;
-}
-.header-bar__controls label input {
-  margin-right: 0.25rem;
-}
-.header-bar__controls button {
-  margin-left: 0.5rem;
 }
 
 /* Sidebar Nav */
@@ -112,7 +62,8 @@ a.btn {
   left: 0;
   padding: 1rem;
   z-index: 9;
-  background-color: #fff;
+  border-right: 1px solid var(--line);
+  background-color: var(--panel);
   width: 17em;
   overflow-y: scroll;
   padding-top: 40px;
@@ -121,14 +72,30 @@ a.btn {
   padding: 0;
   padding-left: 0.25rem;
 }
+.filing-nav__option {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0.75rem;
+  font-weight: normal;
+  line-height: 1.3;
+}
+.filing-nav__option input {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  margin-top: 0.1em;
+}
+.filing-nav__option small {
+  display: block;
+  color: var(--soft-ink);
+}
 .filing-nav__parent-link {
   font-weight: bold;
-  color: #000;
   font-size: 1rem;
   list-style: none;
 }
 .filing-nav__parent-link a {
-  color: #000;
+  color: var(--ink);
 }
 
 /* TODO: cover sheet links probably shouldn't have a "filing" class - they aren't filings */
@@ -136,36 +103,34 @@ a.btn {
 .cover-sheet .filing-nav__child-link:last-child {
   border-width: 0;
 }
-.filing-nav__child-link.petition-type__NoA,
-.filing-nav__child-link.petition-type__NoA a {
-  color: #004a99;
-  background-color: #dcecff;
+.filing-nav__child-link.petition-type__NoA {
+  background-color: var(--panel-top);
 }
 .filing-nav__child-link {
   font-weight: normal;
   transition: box-shadow 0.1s ease-in-out, transform 0.1s ease-in-out;
-  color: #007bff;
+  color: var(--link);
   font-size: 16px;
   margin-left: 0;
-  border: 1px solid #66b0ff;
+  border: 1px solid var(--line);
   border-top-color: transparent;
   border-bottom-color: transparent;
 }
 .filing-nav__child-link:last-child {
-  border-bottom: 1px solid #66b0ff;
+  border-bottom: 1px solid var(--line);
 }
 .filing-nav__child-link a {
-  color: #007bff;
+  color: var(--link);
   line-height: 0.9em;
 }
 .active.filing-nav__child-link {
-  box-shadow: -5px 0 0 0 #007bff;
+  box-shadow: -5px 0 0 0 var(--sun);
   transform: translateX(5px);
   border-right-width: 5px;
-  border-right-color: #007bff;
+  border-right-color: var(--sun);
 }
 .filing-nav__counts {
-  color: #333;
+  color: var(--soft-ink);
   text-transform: uppercase;
   font-size: 12px;
   font-weight: bold;
@@ -205,6 +170,7 @@ li.filing-nav__child-link.active a::before {
   top: -60px;
   left: 0;
   margin-bottom: -50px;
+  color: var(--page-label);
   font-size: 1rem;
   font-family: sans-serif;
   text-align: left;
@@ -328,6 +294,17 @@ p.document-meta-data__body {
   max-height: 1.05in;
   align-self: flex-start;
   margin-right: 35px;
+}
+.custom-logo--missing,
+.custom-logo__problem {
+  display: none;
+}
+.custom-logo--missing + .custom-logo__problem {
+  display: block;
+  max-width: 14rem;
+  margin-right: 35px;
+  color: #b3261e;
+  font: 0.85rem/1.4 sans-serif;
 }
 
 .vla-logo {
@@ -468,6 +445,7 @@ p.document-meta-data__body {
 }
 .form-table .form-table__number {
   width: 2em;
+  white-space: nowrap;
 }
 .form-table .form-table__short {
   width: 19%;
@@ -617,10 +595,6 @@ p.filing-dated-city {
   margin-right: 0.5em;
 }
 
-.footer__input {
-  width: 100%;
-  text-align: center;
-}
 .date-list {
   text-align: center;
   display: flex;
@@ -664,9 +638,12 @@ p.filing-dated-city {
     margin-top: 8rem;
     position: relative;
     min-height: 50rem;
+    color: #212529;
+    background: #fff;
   }
   .footer,
-  .footer-space {
+  .page-top,
+  .page-bottom {
     display: none;
   }
   .no-visible {
@@ -697,13 +674,18 @@ p.filing-dated-city {
 }
 
 @media print {
-  /* Bootstrap loads after this file and asks for A3 paper and a wide page, hence !important */
+  /*
+   * With no page margin, Chrome has nowhere to print the date and the web address. The margins are
+   * part of the document instead: the first and last rows of its tables, which repeat on every page.
+   * Bootstrap loads after this file and asks for A3 paper and a wide page, hence !important.
+   */
   @page {
     size: letter portrait !important;
-    margin: 0.75in 0.5in 0.5in;
+    margin: 0;
   }
   html body {
     min-width: 0 !important;
+    padding: 0 0.5in;
   }
   body {
     line-height: 1.3;
@@ -726,32 +708,34 @@ p.filing-dated-city {
     page-break-before: avoid;
   }
 
-  .all-filings {
-    width: 100%;
-    border-left: 0.01in solid #000;
-    border-right: 0.01in solid #000;
-  }
+  .all-filings,
   .extra-pages {
     width: 100%;
   }
-
-  /* Repeats at the bottom of every page so the text stops above the footer */
-  .footer-space td {
+  .page-top td {
+    height: 0.75in;
+  }
+  .page-bottom td {
+    height: 0.5in;
+  }
+  /* The text stops above the footer */
+  .page-bottom .footer-space td {
     height: 0.45in;
+  }
+  .all-filings > tbody > tr > td,
+  .all-filings .footer-space td {
+    border-left: 0.01in solid #000;
+    border-right: 0.01in solid #000;
   }
   /* Keep this inside the page: anything past the bottom edge covers the top of the next page */
   .footer {
     position: fixed;
-    bottom: 0;
-    text-align: center;
+    bottom: 0.5in;
+    left: 0;
     width: 100%;
-  }
-  .footer__company {
     margin: 0;
-    margin-bottom: 0.25em;
-  }
-  .footer__phone {
-    margin: 0;
+    font: 9pt/1.3 'Times New Roman', Times, serif;
+    text-align: center;
   }
 
   .form-table tr,
@@ -808,18 +792,13 @@ p.filing-dated-city {
   .page h1 {
     font-size: 12pt;
   }
-  .footer p {
-    font-size: 9pt;
-    line-height: 1.3;
-    font-family: 'Times New Roman', Times, serif;
-  }
 
   .extra-pages:not(table:only-of-type) {
     page-break-after: always;
   }
   /* The rules down the sides stop where the last document does, so stretch it to fill the page */
   .all-filings section:last-child .page:last-child {
-    min-height: calc(100vh - 0.6in);
+    min-height: calc(100vh - 1.85in);
   }
 }
 
@@ -838,20 +817,17 @@ p.filing-dated-city {
 }
 
 /*manage-counts page*/
-#manage-counts {
-  background: #eef3f8;
-}
 .edit-count {
   max-width: 62rem;
   margin: 1.5rem auto;
   padding: 1.25rem 1.5rem;
-  border: 1px solid #cfd8e1;
-  border-left: 5px solid #66b0ff;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--sun);
   border-radius: 4px;
-  background: #fff;
+  background: var(--panel);
 }
 .edit-count__title {
-  font-size: 1.35rem;
+  font: 400 1.25rem/1.3 'Alfa Slab One', Rockwell, serif;
   overflow-wrap: break-word;
 }
 .edit-count label {
@@ -872,16 +848,27 @@ p.filing-dated-city {
 }
 
 /* MODAL SETTINGS */
-.settings label {
-  display: block;
-  font-weight: bold;
+/* Each name is beside its box, which keeps the window short */
+.modal-dialog:has(.settings) {
+  max-width: 40rem;
 }
-.settings__field {
-  margin-bottom: 1rem;
+.settings label {
+  display: grid;
+  grid-template-columns: 13rem 1fr;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-weight: bold;
 }
 .settings .settings__check {
   display: flex;
-  align-items: center;
+}
+.settings .form-control {
+  height: auto;
+  padding: 0.25rem 0.5rem;
+}
+.settings textarea {
+  field-sizing: content; /* as tall as the address */
+  min-height: calc(2lh + 0.5rem + 2px);
 }
 .settings__check input {
   width: 1.2em;
@@ -928,8 +915,9 @@ p.filing-dated-city {
   margin: 5px 15px 5px 10px;
 }
 .prior-law-option {
-  border-top: 1px solid #dee2e6;
-  padding-top: 1rem;
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
 }
 .prior-law-option p {
   margin: 0;

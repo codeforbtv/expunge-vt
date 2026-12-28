@@ -11,7 +11,7 @@ This is the record of what [our store page](https://chromewebstore.google.com/de
 | Icon | `store-icon-128x128.png` in this folder |
 | Promo pictures | `small-promo-440x280.png` and `marquee-promo-1400x560.png` in this folder |
 | Screenshots | 1 to 5, each 1280x800 or 640x400. Take them from the practice dockets, never a real case |
-| Homepage link | Now https://codeforbtv.github.io/expunge-vt/. For 6.0, the wiki: https://github.com/codeforbtv/expunge-vt/wiki |
+| Homepage link | Now https://codeforbtv.github.io/expunge-vt/. For 6.0, the guide: https://codeforbtv.github.io/expunge-vt/guide/ |
 | Support link | For 6.0: https://github.com/codeforbtv/expunge-vt/issues |
 
 ## Proposed for version 6.0
@@ -36,7 +36,7 @@ This is the record of what [our store page](https://chromewebstore.google.com/de
 >
 > ExpungeVT doesn't replace an attorney. It doesn't decide whether an offense qualifies, and it only reads court records you can already open.
 >
-> How to use it: https://github.com/codeforbtv/expunge-vt/wiki
+> How to use it: https://codeforbtv.github.io/expunge-vt/guide/
 >
 > ExpungeVT is a project of Code for BTV, a member of the Alliance of Civic Technologists, with Vermont Legal Aid.
 

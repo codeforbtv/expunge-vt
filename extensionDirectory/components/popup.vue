@@ -1,22 +1,23 @@
 <script>
-import $ from 'jquery';
 import { toRaw } from 'vue';
 import { storeToRefs } from 'pinia';
 
 import filingTypeSelect from './filing-type-select.vue';
+import guideLink from './guide-link.vue';
 import pillsRow from './pills-row.vue';
+import themeSwitch from './theme-switch.vue';
 
 import {
   caseNumber,
   openPetitionsPage,
   confirmClearData,
-  currentNotices,
   dateFormatSimple,
   detectChangesInChromeStorage,
   devLog,
   docketLink,
   getError,
   loadAll,
+  loadOnlineFile,
   maxDate,
   nl2br,
   openManagePage,
@@ -39,7 +40,9 @@ export default {
   // el: '#filing-app',
   components: {
     filingTypeSelect,
+    guideLink,
     pillsRow,
+    themeSwitch,
   },
   data() {
     return ({
@@ -52,7 +55,6 @@ export default {
       popupHeadline,
       notices,
       roleCoverLetterText,
-      coverLetterContent,
       stipDef,
     } = storeToRefs(useDataStore()));
   },
@@ -85,17 +87,7 @@ export default {
     },
   },
   beforeCreate() {
-    $.getJSON(
-      'https://raw.githubusercontent.com/codeforbtv/expungeVT-admin/master/config/adminConfig.json',
-      function (data) {
-        this.countiesContact = data['countyContacts'];
-        this.popupHeadline = data.expungeHeadline;
-        this.notices = currentNotices(data.notices);
-        this.roleCoverLetterText = data['roleText'];
-        this.coverLetterContent = data['letter'];
-        this.stipDef = data['stipDefinition'];
-      }.bind(this)
-    );
+    loadOnlineFile();
   },
   mounted() {
     this.loadAll();
@@ -257,6 +249,8 @@ export default {
 <template>
   <div id="coverDiv" class="first-screen" v-if="saved.counts.length == 0">
     <header class="dawn">
+      <guide-link class="dawn__guide"></guide-link>
+      <theme-switch class="dawn__switch"></theme-switch>
       <!-- The logo in parts, so the sun can come up behind the scales -->
       <svg class="dawn__picture" viewBox="0 34 512 406" aria-hidden="true">
         <use class="dawn__sun" href="/images/logo.svg#sun" />
@@ -265,7 +259,7 @@ export default {
       </svg>
       <div class="dawn__horizon"></div>
       <h1 class="dawn__title">
-        ExpungeVT <span class="dawn__numeral">{{ edition.numeral }}</span>
+        ExpungeVT <span class="numeral dawn__numeral">{{ edition.numeral }}</span>
       </h1>
       <p class="dawn__tagline">{{ edition.tagline }}</p>
       <p class="dawn__version">{{ edition.version }}</p>
@@ -274,21 +268,21 @@ export default {
     <div class="first-screen__actions">
       <button
         v-on:click="addDocketCounts"
-        class="plate"
+        class="plate plate--button"
         :disabled="!settings.termsChecked"
       >
         <i class="fas fa-plus-circle"></i> Add From Page
       </button>
       <button
         v-on:click="loadCaseFile"
-        class="plate"
+        class="plate plate--button"
         :disabled="!settings.termsChecked"
       >
         <i class="fas fa-file"></i> Load Case File
       </button>
       <button
         v-on:click="addAndOpenManagePage"
-        class="plate"
+        class="plate plate--button"
         :disabled="!settings.termsChecked"
       >
         <i class="fas fa-edit"></i> Add/Edit
@@ -368,106 +362,100 @@ export default {
     </footer>
   </div>
   <div class="active-state" v-else>
-    <div class="popTop">
-      <div id="defendantInfo">
-        <div class="pet-item">
-          <p class="section-label">Petitioner Information</p>
-        </div>
-        <div class="pet-item">
-          <p class="pet-label">Name:</p>
-          <input
-            type="text"
-            id="petitionerName"
-            class="form-control form-control-sm"
-            v-model="saved.defName"
-          />
-        </div>
-        <div class="pet-item">
-          <p class="pet-label">DOB:</p>
-          <input
-            class="form-control form-control-sm"
-            type="date"
-            id="petitionerDOB"
-            v-model="saved.defDOB"
-            :max="maxDate"
-          />
-        </div>
-        <div class="pet-item">
-          <p class="pet-label">Address:</p>
-          <textarea
-            class="form-control form-control-sm"
-            v-model="saved.defAddress"
-            placeholder="e.g. 123 Main Street"
-          ></textarea>
-        </div>
-        <div class="pet-item">
-          <p class="pet-label">Email:</p>
-          <input
-            type="text"
-            class="form-control form-control-sm"
-            id="petitionerEmail"
-            v-model="saved.defEmail"
-          />
-        </div>
-      </div>
-      <div id="logoDiv">
-        <button
-          v-on:click="confirmClearData"
-          class="clear-data btn btn-outline-secondary"
+    <header class="brand-bar">
+      <img class="brand-bar__logo" src="/images/logo-48.svg" alt="" />
+      <h1>ExpungeVT <span class="numeral">{{ edition.numeral }}</span></h1>
+      <guide-link class="plate plate--button"></guide-link>
+      <theme-switch></theme-switch>
+    </header>
+
+    <div class="heading">
+      <h2>Petitioner Information</h2>
+      <button
+        v-on:click="confirmClearData"
+        class="btn btn-outline-secondary btn-sm"
+      >
+        <i class="fas fa-trash-alt"></i> Clear All
+      </button>
+    </div>
+    <div id="defendantInfo">
+      <label class="wide">
+        Name
+        <input
+          type="text"
+          id="petitionerName"
+          class="form-control form-control-sm"
+          v-model="saved.defName"
+        />
+      </label>
+      <label class="narrow">
+        DOB
+        <input
+          class="form-control form-control-sm"
+          type="date"
+          id="petitionerDOB"
+          v-model="saved.defDOB"
+          :max="maxDate"
+        />
+      </label>
+      <label>
+        Address
+        <textarea
+          class="form-control form-control-sm"
+          v-model="saved.defAddress"
+          placeholder="e.g. 123 Main Street"
+        ></textarea>
+      </label>
+      <label>
+        Email
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          id="petitionerEmail"
+          v-model="saved.defEmail"
+        />
+      </label>
+    </div>
+
+    <div class="actions">
+      <button v-on:click="addDocketCounts" class="plate plate--button">
+        <i class="fas fa-plus-circle"></i> Add From Page
+      </button>
+      <button v-on:click="openManagePage" class="plate plate--button">
+        <i class="fas fa-edit"></i> Add/Edit
+      </button>
+      <button
+        v-on:click="openPetitionsPage"
+        class="plate plate--button plate--sun"
+      >
+        <i class="fas fa-file-alt"></i> Petitions
+      </button>
+    </div>
+
+    <div class="heading">
+      <h2>Counts ({{ saved.counts.length }})</h2>
+      <a
+        data-toggle="collapse"
+        href="#bugWarning"
+        role="button"
+        aria-expanded="false"
+        aria-controls="bugWarning"
+      >
+        <i class="fas fa-exclamation-triangle"></i> Issues and Bugs?
+      </a>
+    </div>
+    <div class="collapse" id="bugWarning">
+      <div class="card card-body">
+        Closing all petition windows (without closing browser) may help stop
+        unexpected behavior. Save your file in the petitions screen before
+        closing the browser, and try restarting the browser. If you are still
+        experiencing issues, contact
+        <a href="https://codeforbtv.org/contact/" target="_blank"
+          >Code for BTV for assistance.</a
         >
-          Clear All
-        </button>
-        <img src="/images/code4BTV-logo-300-300.png" alt="Home" class="logos" />
-        <img src="/images/VLA_logo-200-97px.png" alt="Home" class="logos" />
       </div>
     </div>
-    <div class="pet-item pet-label-info">
-      <span>
-        <a
-          class=""
-          data-toggle="collapse"
-          href="#bugWarning"
-          role="button"
-          aria-expanded="false"
-          aria-controls="bugWarning"
-        >
-          <i class="fas fa-exclamation-triangle"></i>
-          Issues and Bugs?
-        </a>
-      </span>
-      <div class="collapse" id="bugWarning">
-        <div class="card card-body">
-          Closing all petition windows (without closing browser) may help stop
-          unexpected behavior. Save your file in the petitions screen before
-          closing the browser, and try restarting the browser. If you are still
-          experiencing issues, contact
-          <a href="https://codeforbtv.org/contact/" target="_blank"
-            >Code for BTV for assistance.</a
-          >
-        </div>
-      </div>
-    </div>
-    <div class="popTop inset text-center bottom-div">
-      <div class="inset text-center button-div">
-        <button v-on:click="addDocketCounts" class="btn btn-primary">
-          Add From Page <i class="fas fa-plus-circle"></i>
-        </button>
-        <button
-          v-on:click="openManagePage"
-          data-edit-counts
-          class="edit-counts btn btn-primary"
-        >
-          Add/Edit <i class="fas fa-edit"></i>
-        </button>
-        <button v-on:click="openPetitionsPage" class="btn btn-success">
-          Petitions <i class="fas fa-external-link-alt"></i>
-        </button>
-      </div>
-    </div>
-    <p id="runningCount" class="section-label">
-      Counts ({{ saved.counts.length }})
-    </p>
-    <div id="countCards" class="count-cards inset text-center">
+    <div>
       <!-- begin card -->
 
       <div
@@ -480,7 +468,7 @@ export default {
           <div class="card-header__column">
             <div class="card-header__title-row">
               <div id="description-date" class="card-header__meta-data">
-                <div class="card-header__description btn btn-link btn-sm">
+                <div class="card-header__description">
                   <p v-if="count.docketNum">
                     <b>
                       <a :href="docketLink(count.url)" target="_blank">
@@ -592,7 +580,7 @@ export default {
       </div>
       <!-- end card -->
     </div>
-    <div id="bottomText" class="inset text-center bottom-div">
+    <div id="bottomText">
       <p>
         ExpungeVT is a Code for BTV product developed in coordination with
         Vermont Legal Aid.

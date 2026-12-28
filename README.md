@@ -14,7 +14,7 @@ The extension essentially reads and (temporarily remembers) info as an attorney 
 
 Each docket gets its own petition, and petitions are grouped by county, making it easier to submit them to each court.
 
-Version 6 follows Act 60 of 2025, which made sealing the usual way to clear a Vermont record. [The wiki](https://github.com/codeforbtv/expunge-vt/wiki) explains how to use the extension and which petition fits which case.
+Version 6 follows Act 60 of 2025, which made sealing the usual way to clear a Vermont record. [The guide](guide/README.md) explains how to use the extension and which petition fits which case.
 
 ## What does it do?
 
@@ -73,4 +73,4 @@ If you are a programmer and are interested in how the extension works, it's easy
 
 This tool was created by Code for BTV, in partnership with [Vermont Legal Aid](https://www.vtlegalaid.org/).
 
-Please send questions, comments, or feedback to expungevt@codeforbtv.org
+For questions, comments, or feedback, [contact Code for BTV](https://codeforbtv.org/contact/).

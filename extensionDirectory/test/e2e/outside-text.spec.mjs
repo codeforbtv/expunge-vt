@@ -37,7 +37,7 @@ describe('text from outside', () => {
       offenseDisposition: html('OUTCOME'), isDismissed: false, url: 'javascript:window.ran = true',
     }],
     responses: { phone: html('PHONE'), 'SCAdult-Windsor-101-1-20': html('REASON'), 'NoA-Windsor-101-1-20-feeForm': true },
-    settings: { attorney: html('ATTORNEY'), attorneyAddress: html('OFFICE'), attorneyPhone: html('LINE'), customNote: html('NOTE'), forVla: false, footer1: html('FOOTER') },
+    settings: { attorney: html('ATTORNEY'), attorneyAddress: html('OFFICE'), attorneyPhone: html('LINE'), customNote: html('NOTE'), forVla: false, footer: html('FOOTER') },
   };
 
   it('stays text on every page, whatever a case holds', async () => {

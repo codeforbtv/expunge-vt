@@ -1,11 +1,36 @@
 <script>
+import { storeToRefs } from 'pinia';
+import { useDataStore } from '../store.mjs';
+import { emailConsent, proSeFromRole } from '../utils';
+
 export default {
   props: ["filings"],
+  setup() {
+    const { settings, responses } = storeToRefs(useDataStore());
+    return { settings, responses };
+  },
+  computed: {
+    emailConsent,
+    hasFeeAffidavit() {
+      return this.filings.some((group) => group.filings.some(({ type }) => type === 'feeWaiverAffidavit'));
+    },
+  },
+  methods: { proSeFromRole },
 };
 </script>
 
 <template>
 <div class="filing-nav no-print" id="filing-nav"> 
+      <label v-if="filings.length > 0 && proSeFromRole(settings.role)" class="filing-nav__option">
+        <input type="checkbox" v-model="emailConsent" />
+        <span>E-mail consent
+          <small>The client agrees to get papers from the other side by e-mail, not mail.</small></span>
+      </label>
+      <label v-if="hasFeeAffidavit" class="filing-nav__option">
+        <input type="checkbox" v-model="responses.notarizeFees" />
+        <span>Notarize fee affidavits
+          <small>Adds a notary block to each one. Only needed if a court asks.</small></span>
+      </label>
       <ol>
         <li class="cover-sheet filing-nav__parent-link">
           <a href="#extra-documents">Cover Sheet</a>

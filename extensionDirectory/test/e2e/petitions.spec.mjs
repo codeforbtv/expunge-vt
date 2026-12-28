@@ -224,6 +224,103 @@ describe('petitions', () => {
     expect(await motion()).to.contain('moves the Court to waive surcharges and suspend the fines associated with');
   });
 
+  it('uses the declaration that replaces a notary, and adds notary blocks only when asked', async () => {
+    const statement = (docket, county) => printed(page, petition('feeWaiverAffidavit', docket, county));
+    // 4 V.S.A. § 27b(a), word for word. A notary isn't needed only if these are the words.
+    const declaration =
+      'I declare that the above statement is true and accurate to the best of my knowledge and belief. I understand that if the above statement is false, I will be subject to the penalty of perjury or to other sanctions in the discretion of the court.';
+    const [windsor, orange] = [['101-1-20', 'Windsor'], ['102-1-20', 'Orange']];
+    const box = '::-p-xpath(//*[@id="filing-nav"]//label[contains(., "Notarize fee affidavits")]/input)';
+
+    await petitionsFor({ counts: [count(), count({ county: 'Orange', docketNum: '102-1-20' })] });
+    expect(await page.$(box)).to.equal(null); // nothing to notarize yet
+    for (const place of [windsor, orange]) {
+      await page.click(`${petition('NoA', ...place)} .fee-check-box input[type=checkbox]`);
+      await page.waitForSelector(petition('feeWaiverAffidavit', ...place));
+      expect(await statement(...place)).to.contain(declaration).and.not.contain('Notary Public');
+    }
+
+    await (await page.waitForSelector(box)).click();
+    for (const place of [windsor, orange]) expect(await statement(...place)).to.contain(declaration).and.contain('Notary Public');
+    await saved(page, ({ responses }) => responses.notarizeFees === true);
+  });
+
+  it("keeps a client's answer about e-mail with their case", async () => {
+    const box = '::-p-xpath(//*[@id="filing-nav"]//label[contains(., "E-mail consent")]/input)';
+    const answer = async () => ({
+      notice: (await printed(page, petition('NoA'))).includes('acceptance of all electronic filings'),
+      petition: (await printed(page, petition('SCAdult'))).match(/X ?(YES|NO)/)[1],
+    });
+    await petitionsFor({ counts: [count()] });
+    expect(await answer()).to.deep.equal({ notice: true, petition: 'YES' });
+    await (await page.waitForSelector(box)).click();
+    expect(await answer()).to.deep.equal({ notice: false, petition: 'NO' });
+    await saved(page, ({ responses }) => responses.emailConsent === false);
+
+    // the boxes on the petition are the same question
+    await page.click(`${petition('SCAdult')} .court-form__yes-no .check-box`);
+    expect(await answer()).to.deep.equal({ notice: true, petition: 'YES' });
+    await page.click(`${petition('SCAdult')} .court-form__yes-no .check-box:last-child`);
+    expect(await answer()).to.deep.equal({ notice: false, petition: 'NO' });
+    await saved(page, ({ responses }) => responses.emailConsent === false);
+    const file = await saveCaseFile(page);
+
+    // the next client hasn't answered yet
+    await page.close();
+    await petitionsFor({ counts: [count()] });
+    expect(await answer()).to.deep.equal({ notice: true, petition: 'YES' });
+
+    // and the first one's answer comes back with their case
+    await page.close();
+    await openPage('popup.html');
+    await loadCaseFile(file);
+    page = await openPage('filings.html');
+    expect(await answer()).to.deep.equal({ notice: false, petition: 'NO' });
+
+    // a lawyer who has appeared gets the papers, so nobody is asked
+    await page.close();
+    await petitionsFor({ counts: [count()], settings: { role: 'AttyAppear' } });
+    expect(await page.$(box)).to.equal(null);
+  });
+
+  it("says who represents the client, and the court's phone number, with or without the online file", async () => {
+    const open = async (role, wording, online) => {
+      await saveCase({ counts: [count({ filingType: 'StipSCAdult' })], settings: { role } });
+      page = await openPage('filings.html', { online });
+      await page.waitForFunction((wording) => document.querySelector('#clinic-checkout').textContent.includes(wording), { polling: 50 }, wording);
+    };
+    for (const [role, wording] of [
+      ['AttyConsult', 'they will NOT enter an appearance'], ['AttyAppear', 'will enter an appearance in your action'],
+      ['AdminAssist', 'The person(s) assisting are not attorneys'], ['StateAtty', 'We won’t be able to provide legal advice on other issues'],
+    ]) {
+      await open(role, wording);
+      expect(await printed(page, '#clinic-checkout')).to.contain('1 petition for Windsor County (Court phone number: 802-295-8865)');
+      expect(await printed(page, '#client-checkout')).to.contain('This symbol indicates that we prepared a \'stipulated\' petition');
+    }
+    await open('AttyConsult', 'NEW WORDING', {
+      roleText: { attyConsult: 'NEW WORDING' }, countyContacts: { Windsor: 'NEW NUMBER' }, stipDefinition: 'NEW MEANING',
+    });
+    expect(await printed(page, '#clinic-checkout')).to.contain('Windsor County (NEW NUMBER)').and.not.contain('they will NOT enter');
+    expect(await printed(page, '#client-checkout')).to.contain('NEW MEANING');
+
+    // a mistake in the online file can't leave a hole in the letter
+    await open('AttyConsult', 'NEW WORDING', { roleText: { attyConsult: 'NEW WORDING' } });
+    expect(await printed(page, '#clinic-checkout')).to.contain('Windsor County (Court phone number: 802-295-8865)');
+    expect(await printed(page, '#client-checkout')).to.contain('This symbol indicates');
+  });
+
+  it('leaves out a logo that can’t be loaded, and says so on screen only', async () => {
+    const problem = 'Your logo couldn’t be loaded';
+    for (const [logoUrl, loads] of [['images/logo-48.svg', true], ['images/no-such-logo.png', false]]) {
+      await petitionsFor({ counts: [count()], settings: { logoUrl } });
+      await page.waitForFunction(() => document.querySelector('.custom-logo').complete, { polling: 50 });
+      expect(await page.$eval('.custom-logo', (logo) => logo.checkVisibility()), logoUrl).to.equal(loads);
+      expect((await text(page, '#clinic-checkout')).includes(problem), 'on screen').to.equal(!loads);
+      expect(await printed(page, '#clinic-checkout')).to.not.contain(problem);
+      await page.close();
+    }
+  });
+
   it("counts only the petitions in the client's letter", async () => {
     await petitionsFor({ counts: [count()] });
     await page.click(`${petition('NoA')} .fee-check-box input[type=checkbox]`);

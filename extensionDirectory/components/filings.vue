@@ -9,6 +9,7 @@ import docketCaption from './docket-caption.vue';
 import filingDatedCity from './filing-dated-city.vue';
 import filingNav from './filing-nav.vue';
 import filingNotes from './filing-notes.vue';
+import pageBar from './page-bar.vue';
 import noaBody from './filings/noa-body.vue';
 import feeWaiverBody from './filings/fee-waiver-body.vue';
 import feeWaiverAffidavitBody from './filings/fee-waiver-affidavit-body.vue';
@@ -31,6 +32,7 @@ import {
   initSmoothScroll,
   linesBreaksFromArray,
   loadAll,
+  loadOnlineFile,
   lowercase,
   maxDate,
   nl2br,
@@ -67,6 +69,7 @@ export default {
     filingDatedCity,
     filingNav,
     filingNotes,
+    pageBar,
     noaBody,
     feeWaiverBody,
     feeWaiverAffidavitBody,
@@ -82,7 +85,6 @@ export default {
       countiesContact,
       popupHeadline,
       roleCoverLetterText,
-      coverLetterContent,
       stipDef,
     } = storeToRefs(useDataStore()));
   },
@@ -115,20 +117,7 @@ export default {
     },
   },
   beforeCreate() {
-    $.getJSON(
-      'https://raw.githubusercontent.com/codeforbtv/expungeVT-admin/master/config/adminConfig.json',
-      function (data) {
-        this.countiesContact = data['countyContacts'];
-        this.popupHeadline = data['expungeHeadline'];
-        this.roleCoverLetterText = data['roleText'];
-        this.coverLetterContent = data['letter'];
-        this.stipDef = data['stipDefinition'];
-        devLog(
-          'adminConfig data has been set in filings.vue at line: ' + getError()
-        );
-        devLog(data);
-      }.bind(this)
-    );
+    loadOnlineFile();
   },
   mounted() {
     devLog('App mounted!');
@@ -138,6 +127,9 @@ export default {
     // these listen on the whole page, so once is enough
     initTextAreaAutoExpand();
     initSmoothScroll();
+    // Bootstrap hides the Settings window with the focus still in it, and Chrome warns about that.
+    // Bootstrap puts the focus back on the Settings button afterward.
+    $('#exampleModal').on('hide.bs.modal', () => document.activeElement.blur());
     //This is to make sure dynamically created table are unique across tab in order to avoid errors
     this.uniqueId = this._uid;
   },
@@ -236,21 +228,6 @@ export default {
       function isOdd(num) {
         let numInt = parseInt(num.format('YYYY'));
         return numInt % 2;
-      }
-    },
-    notarizableFilings: function (filings) {
-      let affidavitCount = 0;
-      filings.forEach((county) => {
-        county.filings.forEach((filing) => {
-          if (filing.type === 'feeWaiverAffidavit') {
-            affidavitCount++;
-          }
-        });
-      });
-      if (affidavitCount > 0) {
-        return true;
-      } else {
-        return false;
       }
     },
     stringAgeInYearsAtDate: stringAgeInYearsAtDate,
@@ -380,6 +357,7 @@ export default {
                 Address
                 <textarea
                   class="form-control"
+                  rows="2"
                   v-model="settings['attorneyAddress']"
                   placeholder="Attorney Address"
                 ></textarea>
@@ -421,13 +399,8 @@ export default {
                 Custom Footer
                 <input
                   class="form-control"
-                  v-model="settings['footer1']"
-                  placeholder="- Code for BTV -"
-                />
-                <input
-                  class="form-control"
-                  v-model="settings['footer2']"
-                  placeholder="- Code for BTV -"
+                  v-model="settings.footer"
+                  placeholder="Office name | Phone number"
                 />
               </label>
               <label class="settings__field">
@@ -453,7 +426,7 @@ export default {
             <div class="modal-footer">
               <button
                 type="button"
-                class="btn btn-secondary"
+                class="plate plate--button"
                 data-dismiss="modal"
               >
                 Close
@@ -466,46 +439,44 @@ export default {
       <!-- If there are filings to dispalay... -->
       <div v-if="(numCountsToExpungeOrSeal + numCountsNoAction) > 0">
         <!-- Page header & page actions -->
-        <div class="header-bar-wrapper no-print">
-          <div class="header-bar">
-            <h1 v-if="petitioner.name" >Filings for {{petitioner.name}}</h1>
-            <div class="header-bar__controls">
-              <label v-if="filings.length > 0 && proSeFromRole(settings.role)">
-                <input type="checkbox" v-model="settings.emailConsent" />
-                E-mail Consent
-              </label>
-              <label v-if="notarizableFilings(filings)">
-                <input type="checkbox" v-model="settings.affidavitRequired" />
-                Fee Affidavits Required
-              </label>
-              <button
-                v-on:click="printDocument"
-                class="btn btn-primary no-print"
-              >
-                Print All
-              </button>
-              <button v-on:click="saveHtml" class="btn btn-primary no-print">
-                Save
-              </button>
-              <a href="manage-counts.html" class="edit-counts btn btn-primary"
-                >Add/Edit Counts <i class="fas fa-edit"></i
-              ></a>
-              <button
-                type="button"
-                class="btn btn-primary"
-                data-toggle="modal"
-                data-target="#exampleModal"
-              >
-                Settings
-              </button>
-            </div>
-          </div>
-        </div>
+        <page-bar
+          :title="petitioner.name ? `Filings for ${petitioner.name}` : 'Filings'"
+        >
+          <button
+            v-on:click="printDocument"
+            class="plate plate--button plate--sun"
+            title="Print All"
+          >
+            <i class="fas fa-print"></i> <span>Print All</span>
+          </button>
+          <button
+            v-on:click="saveHtml"
+            class="plate plate--button"
+            title="Save"
+          >
+            <i class="fas fa-save"></i> <span>Save</span>
+          </button>
+          <a
+            href="manage-counts.html"
+            class="plate plate--button"
+            title="Add/Edit Counts"
+            ><i class="fas fa-edit"></i> <span>Add/Edit Counts</span></a
+          >
+          <button
+            class="plate plate--button"
+            title="Settings"
+            data-toggle="modal"
+            data-target="#exampleModal"
+          >
+            <i class="fas fa-cog"></i> <span>Settings</span>
+          </button>
+        </page-bar>
 
         <filing-nav :filings="filings"></filing-nav>
 
         <!-- Cover letter & checkout sheet wrapper -->
         <table class="extra-pages">
+          <thead class="page-top"><tr><td></td></tr></thead>
           <tbody>
             <tr>
               <td>
@@ -533,11 +504,19 @@ export default {
                       <div class="filing-body">
                         <div class="title petition__title"></div>
                         <div class="from-block">
-                          <img
-                            v-if="settings.logoUrl"
-                            class="custom-logo"
-                            :src="settings.logoUrl"
-                          />
+                          <template v-if="settings.logoUrl">
+                            <img
+                              class="custom-logo"
+                              :src="settings.logoUrl"
+                              alt=""
+                              v-on:load="$event.target.classList.remove('custom-logo--missing')"
+                              v-on:error="$event.target.classList.add('custom-logo--missing')"
+                            />
+                            <p class="custom-logo__problem no-print">
+                              Your logo couldn’t be loaded, so it won’t print.
+                              Check its address in Settings.
+                            </p>
+                          </template>
                           <img
                             v-else-if="settings.forVla"
                             class="vla-logo"
@@ -742,16 +721,16 @@ export default {
               </td>
             </tr>
           </tbody>
-          <tfoot class="footer-space">
-            <tr>
-              <td>&nbsp;</td>
-            </tr>
+          <tfoot class="page-bottom">
+            <tr class="footer-space"><td></td></tr>
+            <tr><td></td></tr>
           </tfoot>
         </table>
         <!-- Cover letter & checkout sheet wrapper -->
 
         <!-- Petition wrapper -->
         <table v-if="filings.length != 0" class="all-filings">
+          <thead class="page-top"><tr><td></td></tr></thead>
           <tbody>
             <tr>
               <td>
@@ -1036,10 +1015,12 @@ export default {
                         </div>
                       <div v-if="filing.type == 'feeWaiverAffidavit'">
                         <div class="filing-closing">
+                          <!-- 4 V.S.A. § 27b: with exactly these words, no notary is needed -->
                           I declare that the above statement is true and
                           accurate to the best of my knowledge and belief. I
-                          understand that if the above statement is false, I may
-                          be subject to sanctions by the Court for contempt.
+                          understand that if the above statement is false, I
+                          will be subject to the penalty of perjury or to other
+                          sanctions in the discretion of the court.
                           <filing-dated-city
                             v-if="!proSeFromRole(settings.role)"
                           ></filing-dated-city>
@@ -1063,7 +1044,7 @@ export default {
                             </div>
                           </div>
                         </div>
-                        <div class="filing-closing" v-if="settings.affidavitRequired">
+                        <div class="filing-closing" v-if="responses.notarizeFees">
                             <div class="notary-block">
                               <br />
                               <p>STATE OF VERMONT</p>
@@ -1093,26 +1074,23 @@ export default {
               </td>
             </tr>
           </tbody>
-          <tfoot class="footer-space">
-            <tr>
-              <td>&nbsp;</td>
-            </tr>
+          <tfoot class="page-bottom">
+            <tr class="footer-space"><td></td></tr>
+            <tr><td></td></tr>
           </tfoot>
         </table>
         <!-- End petition wrapper -->
 
-        <div v-if="settings.forVla" class="footer">
-          <p class="footer__company">Vermont Legal Aid, Inc.</p>
-          <p class="footer__phone">(800) 889-2047</p>
-        </div>
-        <div v-else class="footer">
-          <p class="footer__company">{{settings['footer1']}}</p>
-          <p class="footer__phone">{{settings['footer2']}}</p>
-        </div>
+        <p class="footer">{{
+          settings.forVla
+            ? 'Vermont Legal Aid, Inc. | (800) 889-2047'
+            : settings.footer
+        }}</p>
       </div>
 
       <!-- else show default "no filings" display -->
       <div v-else>
+        <page-bar title="Petitions"></page-bar>
         <div class="no-filings">
           <p>
             There are no filings to prepare.
@@ -1132,9 +1110,9 @@ export default {
             check for errors.<br />
             <button
               v-on:click="addAndOpenManagePage"
-              class="edit-counts btn btn-primary"
+              class="plate plate--button"
             >
-              Add/Edit <i class="fas fa-edit"></i>
+              <i class="fas fa-edit"></i> Add/Edit
             </button>
           </p>
         </div>

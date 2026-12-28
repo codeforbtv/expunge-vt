@@ -1,6 +1,5 @@
 filingNav
 <script>
-import $ from 'jquery';
 import dayjs from 'dayjs';
 import Gumshoe from 'gumshoejs';
 import SmoothScroll from 'smooth-scroll';
@@ -33,11 +32,12 @@ import {
 } from '../utils';
 
 import filingTypeSelect from './filing-type-select.vue';
+import pageBar from './page-bar.vue';
 import { useDataStore } from '../store.mjs';
 
 export default {
   // el: '#filing-app',
-  components: { filingTypeSelect },
+  components: { filingTypeSelect, pageBar },
   data() {
     return {
       settings,
@@ -45,11 +45,6 @@ export default {
       responses,
       fees,
       fines,
-      countiesContact,
-      popupHeadline,
-      roleCoverLetterText,
-      coverLetterContent,
-      stipDef,
     } = storeToRefs(useDataStore());
   },
   watch: {
@@ -79,23 +74,6 @@ export default {
       },
       deep: true,
     },
-  },
-  beforeCreate() {
-    $.getJSON(
-      'https://raw.githubusercontent.com/codeforbtv/expungeVT-admin/master/config/adminConfig.json',
-      function (data) {
-        this.countiesContact = data['countyContacts'];
-        this.popupHeadline = data['expungeHeadline'];
-        this.roleCoverLetterText = data['roleText'];
-        this.coverLetterContent = data['letter'];
-        this.stipDef = data['stipDefinition'];
-        devLog(
-          'adminConfig data has been set in manage counts at line: ' +
-            getError()
-        );
-        devLog(data);
-      }.bind(this)
-    );
   },
   mounted() {
     devLog('App mounted!');
@@ -137,11 +115,6 @@ export default {
         responses: this.responses,
       };
       saveAllCountsToHtml(JSON.stringify(dataPojo));
-    },
-    returnCountyContact: function (cty) {
-      allCounties = this.countiesContact;
-      devLog('Number: ' + allCounties[cty]);
-      return allCounties[cty];
     },
     proSeFromRole: function (preparerRole) {
       if (preparerRole == 'AttyAppear') {
@@ -210,20 +183,23 @@ export default {
 
 <template>
   <div>
-    <div class="header-bar-wrapper no-print">
-      <div class="header-bar">
-        <h1 v-if="petitioner.name">Counts for {{ petitioner.name }}</h1>
-        <div class="header-bar__controls">
-          <button v-on:click="newCount" class="btn btn-primary">
-            Add Count <i class="fas fa-plus-circle"></i>
-          </button>
-
-          <a href="filings.html" class="btn btn-success">
-            View Petitions <i class="fas fa-external-link-alt"></i>
-          </a>
-        </div>
-      </div>
-    </div>
+    <page-bar
+      :title="petitioner.name ? `Counts for ${petitioner.name}` : 'Counts'"
+    >
+      <button
+        v-on:click="newCount"
+        class="plate plate--button"
+        title="Add Count"
+      >
+        <i class="fas fa-plus-circle"></i> <span>Add Count</span>
+      </button>
+      <a
+        href="filings.html"
+        class="plate plate--button plate--sun"
+        title="View Petitions"
+        ><i class="fas fa-file-alt"></i> <span>View Petitions</span></a
+      >
+    </page-bar>
 
     <div class="edit-count">
       <h3 class="edit-count__title">Petitioner Information</h3>

@@ -1,7 +1,7 @@
 {
   "name": "ExpungeVT!",
   "version": "6.0",
-  "version_name": "Act 60 test 1.0",
+  "version_name": "Act 60 test 1.1",
   "description": "A New Dawn: Vermont petitions to seal or expunge criminal records, drafted from the court docket.",
   "permissions": [
     "activeTab",
@@ -33,6 +33,6 @@
     "extension_pages": "script-src 'self'; object-src 'self'"
   },
   "externally_connectable": {
-    "ids": []
+    "ids": ["bndjmgbfmpnnhbnogclggdbnmfijfnho"]
   }
 }

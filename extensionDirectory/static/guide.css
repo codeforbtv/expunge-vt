@@ -1,0 +1,183 @@
+/* The guide (components/guide.vue). Its colors, its lettering and the bar are in theme.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font: 16px/1.6 system-ui, sans-serif;
+}
+.guide {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+}
+
+/* ---- The menu ---- */
+
+.guide__menu {
+  position: sticky;
+  top: 60px; /* the bar */
+  align-self: start;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  padding: 1.5rem 1rem;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.guide__menu h1 {
+  display: none; /* the bar says what this is */
+}
+.guide__menu p {
+  margin: 1.25rem 0 0.25rem 0.7rem;
+}
+.guide__menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guide__menu a {
+  display: block;
+  padding: 0.35rem 0.7rem;
+  border-left: 3px solid transparent;
+  text-decoration: none;
+}
+.guide__menu a:hover {
+  text-decoration: underline;
+}
+.guide__menu a[aria-current] {
+  border-color: var(--sun);
+  color: var(--ink);
+  background: var(--panel-top);
+  font-weight: 700;
+}
+
+/* ---- The page that the address points to, or else the first ---- */
+
+.guide__main {
+  max-width: 52rem;
+  padding: 1.5rem 2.5rem 4rem;
+}
+.guide__pages > article:not(:target, :has(:target)) {
+  display: none;
+}
+.guide__pages:not(:has(:target)) > article:first-child {
+  display: block;
+}
+.guide__pages :is(article, h2, h3, h4) {
+  scroll-margin-top: 5.5rem; /* clear of the bar */
+}
+.guide__pages :is(h1, h2) {
+  font-family: 'Alfa Slab One', Rockwell, serif;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.guide__pages h1 {
+  margin: 0 0 1.25rem;
+  font-size: 2.125rem;
+}
+.guide__pages h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.375rem;
+}
+.guide__pages li {
+  margin: 0.4rem 0;
+}
+.guide__pages img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.guide__pages img[align='right'] {
+  float: right;
+  margin: 0 0 1rem 1.5rem;
+  border: 0;
+}
+.guide__pages table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.guide__pages :is(th, td) {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.guide__pages th {
+  background: var(--panel-top);
+}
+.guide__pages code {
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+  background: var(--panel-top);
+  font-size: 0.9em;
+}
+.guide__pages blockquote {
+  display: flow-root; /* beside a picture, not under it */
+  margin: 1.25rem 0;
+  padding: 0.25rem 1.25rem;
+  border-left: 4px solid var(--sun);
+  background: var(--panel);
+}
+.guide__pages hr {
+  margin: 3rem 0 1rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.guide__pages hr ~ p,
+.guide__own-copy {
+  color: var(--soft-ink);
+  font-size: 0.875rem;
+}
+/* Usually it takes a moment, so say so only when it takes longer */
+.guide__wait {
+  animation: guide-wait 0s 0.8s backwards;
+}
+@keyframes guide-wait {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* In a narrow window, the menu goes below the page */
+@media (max-width: 800px) {
+  .guide {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .guide__menu {
+    position: static;
+    align-self: stretch;
+    height: auto;
+    border-top: 1px solid var(--line);
+    border-right: 0;
+  }
+  .guide__main {
+    padding: 1.25rem 1.25rem 2rem;
+  }
+}
+
+@media print {
+  .no-print,
+  .guide__menu {
+    display: none;
+  }
+  .guide {
+    display: block;
+  }
+  .guide__main {
+    max-width: none;
+    padding: 0;
+  }
+  .guide__pages :is(h1, h2, h3) {
+    break-after: avoid;
+  }
+  .guide__pages :is(img, tr) {
+    break-inside: avoid;
+  }
+}

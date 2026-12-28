@@ -2,30 +2,67 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Expunge VT Terms and Conditions</title>
-    <link href="filings.css" rel="stylesheet" type="text/css" />
-
-    <!-- Bootstrap -->
-    <link
-      rel="stylesheet"
-      href="./node_modules/bootstrap/dist/css/bootstrap.min.css"
-    />
+    <meta name="viewport" content="width=device-width" />
+    <title>ExpungeVT Terms and Conditions</title>
+    <!-- GitHub Pages shows this page too, so it can't need anything from outside static/ -->
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="theme.css" />
+    <style>
+      body {
+        margin: 0;
+        font: 16px/1.6 system-ui, sans-serif;
+      }
+      .disclaimer {
+        max-width: 720px;
+        margin: 32px auto;
+        padding: 0 24px;
+      }
+    </style>
   </head>
 
-  <body id="disclaimer">
-    <div class="disclaimer">
-      <h1>Expunge VT Terms and Conditions</h1>
+  <body>
+    <header class="banner">
+      <img src="images/logo.svg" alt="" height="120" />
+      <h1>ExpungeVT Terms and Conditions</h1>
+      <button type="button" class="theme-switch">
+        <svg class="theme-switch__sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" />
+          <path
+            d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"
+          />
+        </svg>
+        <svg class="theme-switch__moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" />
+        </svg>
+        <span class="theme-switch__to-light">Switch to light mode</span>
+        <span class="theme-switch__to-dark">Switch to dark mode</span>
+      </button>
+    </header>
+    <main class="disclaimer">
       <p>
         ExpungeVT is a tool created by Code for BTV in collaboration with
         Vermont Legal Aid (collectively the "Contributors"). ExpungeVT, as
         referenced herein, is inclusive of, but is not limited to, the ExpungeVT
         Google Chrome extension, any associated or linked web page, any document
         generated through the extension or related pages, and any other linked
-        or otherwise related pages, documentation, materials or information. By agreeing to these terms, you agree to provide, at no cost to the client, expungement or sealing assistance, to at least one (1) client per calendar year within twelve (12) months of the first use of ExpungeVT in that year.
+        or otherwise related pages, documentation, materials or information. By
+        agreeing to these terms, you agree to provide, at no cost to the client,
+        expungement or sealing assistance, to at least one (1) client per
+        calendar year within twelve (12) months of the first use of ExpungeVT in
+        that year.
       </p>
       <p>
         ExpungeVT is intended only for attorney use and should only be used by,
-        or under the supervision of, a licensed Vermont attorney. Any information provided through ExpungeVT, expressly or impliedly, does not, and is not intended to, constitute legal advice. Instead, ExpungeVT is provided for general informational purposes only. Information obtained through ExpungeVT does not constitute the most up-to-date legal or other information and should be verified with a more direct source of legal or factual authority. ExpungeVT contains links to other third-party websites. Such links are only for the convenience of the user. The Contributors and their members do not recommend or endorse the contents of the third-party sites.
+        or under the supervision of, a licensed Vermont attorney. Any
+        information provided through ExpungeVT, expressly or impliedly, does
+        not, and is not intended to, constitute legal advice. Instead, ExpungeVT
+        is provided for general informational purposes only. Information
+        obtained through ExpungeVT does not constitute the most up-to-date legal
+        or other information and should be verified with a more direct source of
+        legal or factual authority. ExpungeVT contains links to other
+        third-party websites. Such links are only for the convenience of the
+        user. The Contributors and their members do not recommend or endorse the
+        contents of the third-party sites.
       </p>
       <p>
         All liability with respect to actions taken or not taken based on
@@ -33,6 +70,6 @@
         disclaimed. ExpungeVT is provided "as is" and no representations are
         made that the content is error-free.
       </p>
-    </div>
+    </main>
   </body>
 </html>

@@ -1,7 +1,7 @@
 <script>
 import { storeToRefs } from 'pinia';
 import { useDataStore } from '../../store.mjs';
-import { dateFormatSimple, proSeFromRole } from '../../utils';
+import { dateFormatSimple, emailConsent, proSeFromRole } from '../../utils';
 
 export default {
   props: {
@@ -9,9 +9,10 @@ export default {
     petitioner: { type: Object, required: true },
   },
   setup() {
-    const { settings } = storeToRefs(useDataStore());
-    return { settings };
+    const { settings, responses } = storeToRefs(useDataStore());
+    return { settings, responses };
   },
+  computed: { emailConsent },
   methods: {
     dateFormatSimple,
     proSeFromRole,
@@ -25,7 +26,7 @@ export default {
       NOW COMES {{ petitioner.name }} (DOB: {{ dateFormatSimple(petitioner.dob)
       }}), appearing <span class="italic">pro se</span>, and hereby enters this
       notice of appearance in the above captioned action.
-      <span class="email-test" v-if="settings.emailConsent"
+      <span class="email-test" v-if="emailConsent"
         ><br /><br />By signing this notice of appearance below, I hereby agree
         to the acceptance of all electronic filings at the following email
         address: <b v-if="petitioner.email">{{ petitioner.email }}</b

@@ -18,12 +18,13 @@ const actLogo = '.act-image';
 const name = '//label[contains(.,"Name")]/input';
 const viewPetitions = '::-p-text(View Petitions)';
 
-export async function setup() {
+export async function setup(args = []) {
     global.browser = await puppeteer.launch({
         headless: 'new',
         args: [
             `--disable-extensions-except=${extensionDir}`,
-            `--load-extension=${extensionDir}`
+            `--load-extension=${extensionDir}`,
+            ...args
         ]
     });
 
@@ -76,8 +77,9 @@ export async function legalAidLogoHasDimensions(page) {
 }
 
 export async function imageHasDimensions(page, selector) {
-    let { height, width } = await page.evaluate((selector) => {
+    let { height, width } = await page.evaluate(async (selector) => {
         let result = document.querySelector(selector);
+        await result.decode(); // wait for it to load
         return {
             height: result.naturalHeight,
             width: result.naturalWidth
@@ -109,27 +111,31 @@ export async function openPopupInNewPage(browser) {
 /**
  * Opens one of the extension's pages and switches to it. Errors on the page are collected in
  * page.errors. With several open, use page.bringToFront() to switch: only the front one saves.
- * @param {object} online      What to answer when the page asks for the online file, adminConfig.json
+ * GitHub can't be reached from the page, except for what is given here.
+ * @param {object} online      The online file, adminConfig.json
+ * @param {object} guide       The files in the guide folder, by name
  * @param {function} before    Runs in the page before its own scripts, with beforeArg
  */
-export async function openPage(name, { online, before, beforeArg } = {}) {
+export async function openPage(name, { online, guide, before, beforeArg } = {}) {
     const page = await global.browser.newPage();
     page.errors = [];
     page.on('pageerror', (error) => page.errors.push(error.message));
     if (before) await page.evaluateOnNewDocument(before, beforeArg);
-    if (online) {
-        const body = JSON.stringify(online);
-        await page.setRequestInterception(true);
-        page.on('request', (request) =>
-            request.url().endsWith('/adminConfig.json')
-                ? request.respond({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body })
-                : request.continue()
-        );
-    }
+    await page.setRequestInterception(true);
+    page.on('request', (request) => {
+        const { host, pathname } = new URL(request.url());
+        if (host !== 'raw.githubusercontent.com') return request.continue();
+        const [files, file] = pathname.endsWith('/config/adminConfig.json')
+            ? [online && { config: JSON.stringify(online) }, 'config']
+            : [guide, pathname.split('/guide/')[1]];
+        if (!files) return request.abort();
+        const headers = { 'access-control-allow-origin': '*' };
+        request.respond({ status: file in files ? 200 : 404, headers, body: files[file] ?? '' });
+    });
     await page.setViewport({ width: 1400, height: 1000 });
     await page.goto(`${global.url}/${name}`, { waitUntil: 'load' });
     // checked on a timer, because a page that isn't in front doesn't draw
-    await page.waitForFunction(() => document.querySelector('#filing-app, .disclaimer').children.length > 0, { polling: 50 });
+    await page.waitForFunction(() => document.querySelector('#filing-app, main').children.length > 0, { polling: 50 });
     await page.bringToFront();
     return page;
 }

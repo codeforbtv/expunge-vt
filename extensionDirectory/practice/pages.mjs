@@ -113,14 +113,18 @@ const personCard = (person) => `
       </details>
     </article>`;
 
+const [themeSwitch] = readFileSync(new URL('../components/theme-switch.vue', import.meta.url), 'utf8').match(/<button.*<\/button>/s);
+
 const listPage = () => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>ExpungeVT practice dockets</title>
 <meta name="viewport" content="width=device-width">
-<link rel="icon" href="/images/icon_32x.png"><link rel="stylesheet" href="/practice/list.css"></head><body>
-  <header>
-    <img src="/images/logo.svg" alt="">
+<link rel="icon" href="/images/icon_32x.png"><script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/practice/list.css"></head><body>
+  <header class="banner">
+    <img src="/images/logo.svg" alt="" height="130">
     <h1>Practice dockets</h1>
     <p>Made-up people and cases, for trying ExpungeVT without a portal login</p>
+    ${themeSwitch}
   </header>
   <main>
     <ol class="steps">
