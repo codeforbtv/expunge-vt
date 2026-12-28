@@ -117,10 +117,13 @@ describe('the logo and the guide', () => {
   const sources = (page) => page.$$eval('img', (images) => images.filter((image) => image.naturalWidth).map((image) => image.src.split('/').at(-1)));
   const guide = 'a[href="guide.html"][target="_blank"]';
 
-  it('shows our partners’ logos on the first screen only', async () => {
+  it('shows our partners’ logos, linked to their sites, on the first screen only', async () => {
     await saveCase({ counts: [] });
     const first = await openPage('popup.html');
     expect(await sources(first)).to.have.length(3);
+    expect(await first.$$eval('img', (logos) => logos.map((logo) => logo.closest('a[target="_blank"]')?.href))).to.deep.equal([
+      'https://codeforbtv.org/', 'https://www.vtlegalaid.org/', 'https://www.civictechnologists.org/',
+    ]);
     await saveCase({ counts: [count] });
     const popup = await openPage('popup.html');
     expect(await sources(popup)).to.deep.equal(['logo-48.svg']);

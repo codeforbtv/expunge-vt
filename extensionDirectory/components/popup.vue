@@ -327,18 +327,18 @@ export default {
 
     <footer class="partners">
       <div class="partners__logos">
-        <span class="plate"
+        <a class="plate" href="https://codeforbtv.org/" target="_blank"
           ><img
             id="code4btv"
             src="/images/code4BTV-logo-300-300.png"
             alt="Code for BTV"
-        /></span>
-        <span class="plate"
+        /></a>
+        <a class="plate" href="https://www.vtlegalaid.org/" target="_blank"
           ><img
             id="legal-aid"
             src="/images/VLA_logo-200-97px.png"
             alt="Vermont Legal Aid"
-        /></span>
+        /></a>
         <a
           class="plate"
           href="https://www.civictechnologists.org/"
