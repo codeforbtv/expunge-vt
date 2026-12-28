@@ -11,24 +11,23 @@ Version 6.0, "ExpungeVT VI: A New Dawn," is built for [Act 60 of 2025][act60]. S
 - **Each docket gets its own petition.** Different dockets are never combined.
 - **Later charges and convictions are listed** on each petition. You can turn the list off on any of them.
 
-## Checking and printing
+## Guidance right where you need it
 
-- **It warns you on screen** when the wait isn't over, the client's age doesn't fit, a date is missing or a charge is still pending. The warnings never print.
-- **Chrome's date, web address and page numbers stay off your petitions.** If they show up anyway, step 8 of [these steps](Using-ExpungeVT.md#from-docket-to-petition) has the fix.
+You don't have to stop and look things up, so a clinic can move faster.
 
-## Less paperwork
+- **Notes at the top of a petition** tell you what to check: a wait that isn't over and the day it ends, an age that doesn't fit, a missing date or a charge that's still pending. Many give the statute, and none of them print.
+- **This guide** opens from the **Guide** button and is kept up to date between releases. It covers [what to ask your client](Client-Goals.md), waiting periods, costs and what sealing doesn't do.
+- **Sample petitions** and **Practice dockets,** at the top of the guide, use made-up people. You can try everything before you have a portal login.
+
+## Simpler paperwork
 
 - **A fee waiver doesn't need a notary.** The client's sworn statement now ends with the words that replace one ([4 V.S.A. § 27b][27b]). You can still add a notary block if a court wants it.
 - **E-mail consent is saved with each client's case.**
-
-## Help and practice
-
-- **This guide** opens from the **Guide** button and is kept up to date between releases. It covers [what to ask your client](Client-Goals.md), waiting periods, costs and what sealing doesn't do.
-- **Sample petitions** and **Practice dockets,** at the top of the guide, use made-up people. You can try everything before you have a portal login.
-- **It has a new look,** light or dark.
+- **Chrome's date, web address and page numbers stay off your petitions.** If they show up anyway, step 8 of [these steps](Using-ExpungeVT.md#from-docket-to-petition) has the fix.
 
 ## If you used version 5
 
+- **It has a new look,** light or dark.
 - Your settings carry over, and the case files you saved still open.
 - **Check the petition types in an old case file.** Seal DUI and Seal Neg Op turn into Seal Conviction. Expunge Conviction and Expunge Non-Conviction become petitions under the old law.
 

@@ -4,7 +4,7 @@
 
 1. **Open the docket.** Sign in to the [portal][portal] and search for the client as *Last, First*. Spellings vary, so try a `*` after the first few letters: at least three of the last name and one of the first. [Can't find a case?](#if-a-case-isnt-on-the-portal)
 2. **Click the ExpungeVT icon, then Add From Page.** Do this for every docket in every county, even ones you won't file on. ExpungeVT uses them to list later charges and to warn you about pending ones. If a docket has a different name on it, ExpungeVT asks before adding it.
-3. **Check what it read** against the docket: name, date of birth, address and counts. Fix mistakes in **Add/Edit**. You can also type in a whole case there.
+3. **Check what it read** against the docket: name, date of birth, address and counts. You can change anything in **Add/Edit**, or type in a whole case there.
 4. **Choose a petition for each count.** They all start at "No Filing." See [Which Petition](Which-Petition.md).
 5. **Type in the date each sentence was completed.** The waiting period runs from it. [Where to find it](#finding-the-completion-date-and-unpaid-fees)
 6. **Click Petitions and read every page.** You can change anything in yellow. The box at the top of a petition lists things to check, and doesn't print. Each petition also lists later charges and convictions from the dockets you added, because the court's form asks for them. You can turn that list off.

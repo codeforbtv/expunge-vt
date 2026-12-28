@@ -24,7 +24,7 @@ This is the record of what [our store page](https://chromewebstore.google.com/de
 >
 > • Follows Act 60 of 2025, which made sealing the usual way to clear a Vermont record
 > • Covers convictions, dismissed charges, offenses before age 25, deferred sentences and diversion
-> • Checks waiting periods and age limits on screen
+> • Puts waiting periods, age limits and other guidance right where you need them, so clinics move faster
 > • Has practice dockets with made-up people, so you can try it before you have a portal login
 > • Can draft expungements under the law before July 1, 2025, for attorneys ready to argue that it still applies
 >
