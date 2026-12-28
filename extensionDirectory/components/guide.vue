@@ -49,7 +49,22 @@ export default {
 </script>
 
 <template>
-  <page-bar title="Guide" :has-guide="false"></page-bar>
+  <page-bar title="Guide" :has-guide="false">
+    <a
+      href="filings.html?sample"
+      target="_blank"
+      class="plate plate--button"
+      title="See what prints, for a made-up client"
+      ><i class="fas fa-file-alt"></i> <span>Sample petitions</span></a
+    >
+    <a
+      href="practice.html"
+      target="_blank"
+      class="plate plate--button"
+      title="Made-up dockets to try ExpungeVT on"
+      ><i class="fas fa-gavel"></i> <span>Practice dockets</span></a
+    >
+  </page-bar>
   <div class="guide">
     <nav class="guide__menu" ref="menu"></nav>
     <main class="guide__main">

@@ -1,37 +1,8 @@
 import { expect } from 'chai';
 import { petitionNotes } from '../../eligibility.mjs';
-import { people } from '../../practice/cases.mjs';
+import { countsOn, iso, people, sampleCase } from '../../practice/cases.mjs';
 import { practicePage, webSample } from '../../practice/pages.mjs';
 import { addDocket, addFromExtensionPage, clearCase, openPage, saveCase, savedCase, setup, teardown } from '../../test-utils.mjs';
-
-const iso = (date) => date.replace(/(\d+)\/(\d+)\/(\d+)/, '$3-$1-$2');
-
-/** What the extension should read from a docket, count by count. */
-const expected = ({ caseNumber, county, counts, pleas = [], dispositions = [], sentences = [], balance }) =>
-  counts.map((count, i) => {
-    const n = i + 1;
-    const decision = dispositions.map((d) => d.counts[n]).find(Boolean);
-    const plea = pleas.map((p) => p.counts[n]).find(Boolean);
-    const deferred = sentences.some((s) => s.kind === 'Deferred Sentence' && s.counts.includes(n));
-    const [titleNum, , sectionNum] = count.statute.split(' ');
-    return {
-      countNum: n,
-      docketNum: caseNumber.split(' ')[0],
-      county,
-      description: count.description,
-      titleNum,
-      sectionNum,
-      offenseClass: count.degree.toLowerCase(),
-      allegedOffenseDate: iso(count.offenseDate),
-      arrestCitationDate: iso(count.filedDate),
-      ...(decision && {
-        offenseDisposition: (decision === 'Guilty' ? `Plea: ${plea}` : decision) + (deferred ? ' (Deferred Sentence)' : ''),
-        dispositionDate: iso(dispositions[0].date),
-        isDismissed: decision.startsWith('Dismissed'),
-      }),
-      ...(balance && { outstandingPayment: parseFloat(balance) > 0 }),
-    };
-  });
 
 describe('practice dockets', () => {
   before(setup);
@@ -51,7 +22,7 @@ describe('practice dockets', () => {
       const { counts: saved } = await savedCase(popup);
       expect(saved).to.include({ defName: person.name.split(', ').reverse().join(' '), defDOB: iso(person.dob) });
       expect(saved.defAddress).to.match(/^\d+ Practice Lane\nSampletown, VT  05000$/);
-      const facts = person.dockets.flatMap(expected);
+      const facts = person.dockets.flatMap(countsOn);
       expect(saved.counts).to.have.length(facts.length);
       facts.forEach((fact, i) => expect(saved.counts[i]).to.include(fact));
       expect(popup.errors).to.deep.equal([]);
@@ -74,6 +45,44 @@ describe('practice dockets', () => {
     });
   }
 
+  it('shows the sample petitions without touching the case that is open', async () => {
+    const mine = { uid: 'a', guid: 'a', county: 'Windsor', docketNum: '9101-1-20', docketSheetNum: '9101-1-20 Wrcr', description: 'RETAIL THEFT', filingType: 'SCAdult' };
+    const settings = { termsChecked: true, attorney: 'Pat Example', customNote: 'Only for Frankie' };
+    await saveCase({ person: { defName: 'Frankie Testperson' }, counts: [mine], settings });
+    const sample = await openPage('filings.html?sample');
+    const before = [await savedCase(sample), await sample.evaluate(() => localStorage.getItem('localExpungeVTSettings'))];
+
+    // The office's name is on it, and nothing from the case that's open
+    const text = await sample.$eval('body', (body) => body.innerText);
+    expect(text).to.contain('Sample filings for Avery Samplewood').and.to.contain('is made up').and.to.contain('Pat Example');
+    expect(text).to.not.match(/Frankie|9101-1-20/);
+    expect(await sample.$$eval('textarea', (all) => all.map((el) => el.value).join())).to.not.contain('Frankie');
+    const petitions = people[0].dockets.flatMap(({ file }) => new Set(file).size).reduce((a, b) => a + b);
+    const ids = await sample.$$eval('.all-filings article', (articles) => articles.map(({ id }) => id));
+    expect(ids.filter((id) => !id.startsWith('NoA-'))).to.have.length(petitions);
+
+    // Typing, or clearing the real case from another tab, changes nothing here or there
+    await sample.bringToFront();
+    await sample.type('[placeholder="Petitioner Phone Number"]', '999');
+    await sample.type('.count-item__textarea, .court-form textarea', 'CHANGED');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect([await savedCase(sample), await sample.evaluate(() => localStorage.getItem('localExpungeVTSettings'))]).to.deep.equal(before);
+    expect(await sample.$$eval('.header-bar__controls .plate--button', (all) => all.map((el) => el.innerText.trim()))).to.deep.equal(['Print All', 'Guide']);
+    expect(sample.errors).to.deep.equal([]);
+    await sample.close();
+  });
+
+  it('has the same counts in the sample as Add From Page reads', async () => {
+    const popup = await freshPopup();
+    for (const docket of people[0].dockets) await addFromExtensionPage(popup, practicePage(docket));
+    const { counts: read } = await savedCase(popup);
+    const { saved } = sampleCase();
+    expect(saved).to.include({ defName: read.defName, defDOB: read.defDOB, defAddress: read.defAddress });
+    saved.counts.forEach(({ uid, guid, filingType, sentenceCompletedDate, ...count }, i) => expect(read.counts[i]).to.include(count));
+    expect(saved.counts).to.have.length(read.counts.length);
+    await popup.close();
+  });
+
   it('says so when the page in front has no docket on it', async () => {
     const popup = await freshPopup();
     const message = new Promise((resolve) => popup.on('dialog', (dialog) => dialog.accept().then(() => resolve(dialog.message()))));
@@ -86,7 +95,7 @@ describe('practice dockets', () => {
     const popup = await freshPopup();
     await addDocket(webSample());
     const { counts: saved } = await savedCase(popup);
-    expected(people[0].dockets[0]).forEach((fact, i) => expect(saved.counts[i]).to.include(fact));
+    countsOn(people[0].dockets[0]).forEach((fact, i) => expect(saved.counts[i]).to.include(fact));
     await popup.close();
   });
 });

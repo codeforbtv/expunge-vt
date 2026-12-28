@@ -63,14 +63,14 @@ ExpungeVT starts with yes. **Uncheck it for a client who doesn't check their e-m
 
 ## Saving a case for later
 
-On the Petitions page, **Save** downloads a case file. To pick up where you left off, open that file in Chrome, click the icon, then **Load Case File**. It replaces the case that's open, so save that one first.
+On the Petitions page, **Save** downloads a case file. [It isn't locked](#keeping-client-information-safe), so be careful where you keep it. To pick up where you left off, open that file in Chrome, click the icon, then **Load Case File**. It replaces the case that's open, so save that one first.
 
 Chrome has to allow this once. Go to `chrome://extensions`, click **Details** on ExpungeVT, and turn on **Allow access to file URLs**.
 
 ## Keeping client information safe
 
 - ExpungeVT keeps the case in Chrome, on your computer, and doesn't send it anywhere. It's erased when Chrome restarts, or when you click **Clear All**.
-- A saved case file holds the client's information and has no password. Store it the way you store the rest of the client's file.
+- **Anyone who has a saved case file can open it** and see everything in it. The file is lightly scrambled, but only so the client's name is less likely to come up when someone searches the computer. It has no password. Store it the way you store the rest of the client's file.
 - At a clinic, tell clients what you'll do with their documents. Then keep or delete them the way your office's policy says.
 
 ---

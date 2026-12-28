@@ -376,7 +376,7 @@ export function loadAll(vueApp, callback) {
   });
 }
 
-function loadSettings(vueApp) {
+export function loadSettings(vueApp) {
   const { footer1, footer2, ...savedSettings } = JSON.parse(
     localStorage.getItem('localExpungeVTSettings') || '{}'
   );

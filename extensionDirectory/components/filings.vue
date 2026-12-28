@@ -33,6 +33,7 @@ import {
   linesBreaksFromArray,
   loadAll,
   loadOnlineFile,
+  loadSettings,
   lowercase,
   maxDate,
   nl2br,
@@ -59,7 +60,14 @@ import {
   isStipulated,
   petitionTypes,
 } from '../filing-types.mjs';
+import { sampleCase } from '../practice/cases.mjs';
 import { useDataStore } from '../store.mjs';
+
+/*
+ * The guide's "Sample petitions" button opens this page as filings.html?sample. It shows a made-up
+ * case instead of the one that's open. It never saves anything, so it can't touch a real case.
+ */
+const isSample = new URLSearchParams(location.search).has('sample');
 
 export default {
   // el: '#filing-app',
@@ -122,7 +130,7 @@ export default {
   mounted() {
     devLog('App mounted!');
     this.loadAll();
-    detectChangesInChromeStorage(this);
+    if (!isSample) detectChangesInChromeStorage(this);
     handlePrintMacro(this);
     // these listen on the whole page, so once is enough
     initTextAreaAutoExpand();
@@ -142,16 +150,19 @@ export default {
   },
   methods: {
     saveSettings: function () {
-      saveSettings(this.settings);
+      if (!isSample) saveSettings(this.settings);
     },
     saveResponses: function () {
-      saveResponses(this.responses);
+      if (!isSample) saveResponses(this.responses);
     },
     saveCounts: function () {
-      saveCounts(toRaw(this.saved));
+      if (!isSample) saveCounts(toRaw(this.saved));
     },
     loadAll: function (callback) {
-      loadAll(this, callback);
+      if (!isSample) return loadAll(this, callback);
+      loadSettings(this);
+      this.settings.customNote = ''; // it was written for a real client
+      Object.assign(this, sampleCase());
     },
     isFileable,
     pluralize,
@@ -269,6 +280,7 @@ export default {
     },
   },
   computed: {
+    isSample: () => isSample,
     petitioner: function () {
       return {
         name: this.saved.defName,
@@ -440,7 +452,7 @@ export default {
       <div v-if="(numCountsToExpungeOrSeal + numCountsNoAction) > 0">
         <!-- Page header & page actions -->
         <page-bar
-          :title="petitioner.name ? `Filings for ${petitioner.name}` : 'Filings'"
+          :title="`${isSample ? 'Sample filings' : 'Filings'}${petitioner.name ? ` for ${petitioner.name}` : ''}`"
         >
           <button
             v-on:click="printDocument"
@@ -449,27 +461,29 @@ export default {
           >
             <i class="fas fa-print"></i> <span>Print All</span>
           </button>
-          <button
-            v-on:click="saveHtml"
-            class="plate plate--button"
-            title="Save"
-          >
-            <i class="fas fa-save"></i> <span>Save</span>
-          </button>
-          <a
-            href="manage-counts.html"
-            class="plate plate--button"
-            title="Add/Edit Counts"
-            ><i class="fas fa-edit"></i> <span>Add/Edit Counts</span></a
-          >
-          <button
-            class="plate plate--button"
-            title="Settings"
-            data-toggle="modal"
-            data-target="#exampleModal"
-          >
-            <i class="fas fa-cog"></i> <span>Settings</span>
-          </button>
+          <template v-if="!isSample">
+            <button
+              v-on:click="saveHtml"
+              class="plate plate--button"
+              title="Save"
+            >
+              <i class="fas fa-save"></i> <span>Save</span>
+            </button>
+            <a
+              href="manage-counts.html"
+              class="plate plate--button"
+              title="Add/Edit Counts"
+              ><i class="fas fa-edit"></i> <span>Add/Edit Counts</span></a
+            >
+            <button
+              class="plate plate--button"
+              title="Settings"
+              data-toggle="modal"
+              data-target="#exampleModal"
+            >
+              <i class="fas fa-cog"></i> <span>Settings</span>
+            </button>
+          </template>
         </page-bar>
 
         <filing-nav :filings="filings"></filing-nav>
@@ -481,8 +495,16 @@ export default {
             <tr>
               <td>
                 <section class="no-print disclaimer-message">
-                  Verify documents below against docket sheet to confirm
-                  information is accurate and complete. <br /><a
+                  <template v-if="isSample"
+                    >{{ petitioner.name }} is made up. Change or print anything
+                    you like: nothing here is saved, and it can’t touch a real
+                    case.</template
+                  >
+                  <template v-else
+                    >Verify documents below against docket sheet to confirm
+                    information is accurate and complete.</template
+                  >
+                  <br /><a
                     href="disclaimer.html"
                     target="_blank"
                     >Terms and Conditions.</a

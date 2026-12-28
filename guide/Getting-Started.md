@@ -17,7 +17,7 @@ Click the icon. The buttons work once you check the box to agree to the [Terms &
 
 ## 3. Try a practice docket
 
-You don't need a portal login for this.
+You don't need a portal login for this. To see what prints, open this guide in ExpungeVT and click **Sample petitions** at the top. To try the steps yourself:
 
 1. Click the icon, then **Try a practice docket**.
 2. Start with Avery Samplewood. Open the first docket.

@@ -92,6 +92,12 @@ Before releasing, remove `version_name` and bump the version as described below.
 ## Publishing to the Chrome Store
 [The docs explain this](https://developer.chrome.com/docs/webstore/publish/). After you've done this once though, this all you'll need to do the next time.
 
+**Google's review can take a long time.** [Most take a few days, but some take a few weeks](https://developer.chrome.com/docs/webstore/review-process), and it's slower when a release asks for a new permission or changes a lot of code. So:
+
+* Submit well before a clinic needs it.
+* Avoid new permissions. Besides the wait, [some turn the extension off for each user until they accept](https://developer.chrome.com/docs/extensions/develop/concepts/permission-warnings).
+* Put what you can in [the guide](#the-guide) and [the online file](#the-online-file). They're read from GitHub, so a change there is live in minutes and never waits for the store.
+
 **Log in**
 
 1. Go to the [Chrome Developer Dashboard](https://chrome.google.com/webstore/devconsole)
@@ -165,6 +171,8 @@ The edition number comes from the version in `static/manifest.json` (6.0 is VI),
 The people and cases are made up, in `practice/cases.mjs`, and each has a lesson on what to file and why. `npm run build` turns them into pages. To add one, copy an existing entry. The unit tests check that its case number is one the courts haven't reached, that its events are in order, and that every statute it cites can be linked.
 
 `npm run make-sample` writes the first docket to `../sampleDocketHTML/sample1.html`, which the project's website links to.
+
+The guide's **Sample petitions** button opens `filings.html?sample`: the first person's case, with the suggested petitions chosen. Nothing done on that page is saved, so it can't touch a case that's open.
 
 ## Tests
 

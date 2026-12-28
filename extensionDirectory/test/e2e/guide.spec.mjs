@@ -68,6 +68,18 @@ describe('the guide', () => {
     expect(found).to.deep.equal({ noTitle: [], brokenLinks: [], brokenPictures: [], pictures: readdirSync(new URL('images', folder)).sort() });
   });
 
+  it('has the sample petitions and the practice dockets one click away', async () => {
+    const page = await openGuide();
+    const buttons = await page.$$eval('.header-bar__controls a', (all) => all.map((a) => [a.innerText.trim(), a.getAttribute('href'), a.target]));
+    expect(buttons).to.deep.equal([['Sample petitions', 'filings.html?sample', '_blank'], ['Practice dockets', 'practice.html', '_blank']]);
+    for (const [[, href], heading] of [[buttons[0], 'Sample filings for Avery Samplewood'], [buttons[1], 'Practice dockets']]) {
+      const opened = await openPage(href);
+      expect(await opened.$eval('h1', (h1) => h1.textContent.trim())).to.equal(heading);
+      expect(opened.errors).to.deep.equal([]);
+      await opened.close();
+    }
+  });
+
   it('ends every page with the disclaimer and the terms', async () => {
     const page = await openGuide();
     const endings = await page.$$eval('article', (all) => all.map((page) => ({

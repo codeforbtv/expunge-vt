@@ -441,3 +441,56 @@ export const people = [
     ],
   },
 ];
+
+export const iso = (date) => date.replace(/(\d+)\/(\d+)\/(\d+)/, '$3-$1-$2');
+
+/** What ExpungeVT reads from a docket, count by count. The tests check it against what "Add From Page" saves. */
+export const countsOn = ({ caseNumber, county, counts, pleas = [], dispositions = [], sentences = [], balance }) =>
+  counts.map((count, i) => {
+    const n = i + 1;
+    const decision = dispositions.map((d) => d.counts[n]).find(Boolean);
+    const plea = pleas.map((p) => p.counts[n]).find(Boolean);
+    const deferred = sentences.some((s) => s.kind === 'Deferred Sentence' && s.counts.includes(n));
+    const [titleNum, , sectionNum] = count.statute.split(' ');
+    return {
+      countNum: n,
+      docketNum: caseNumber.split(' ')[0],
+      county,
+      description: count.description,
+      titleNum,
+      sectionNum,
+      offenseClass: count.degree.toLowerCase(),
+      allegedOffenseDate: iso(count.offenseDate),
+      arrestCitationDate: iso(count.filedDate),
+      ...(decision && {
+        offenseDisposition: (decision === 'Guilty' ? `Plea: ${plea}` : decision) + (deferred ? ' (Deferred Sentence)' : ''),
+        dispositionDate: iso(dispositions[0].date),
+        isDismissed: decision.startsWith('Dismissed'),
+      }),
+      ...(balance && { outstandingPayment: parseFloat(balance) > 0 }),
+    };
+  });
+
+/** The first person's case with the suggested petitions chosen, for the guide's "Sample petitions" button. */
+export function sampleCase() {
+  const [{ name, dob, dockets }] = people;
+  return {
+    saved: {
+      defName: name.split(', ').reverse().join(' '),
+      defDOB: iso(dob),
+      defAddress: '100 Practice Lane\nSampletown, VT  05000',
+      defEmail: 'avery@example.com',
+      counts: dockets.flatMap((docket) =>
+        countsOn(docket).map((count, i) => ({
+          ...count,
+          docketSheetNum: docket.caseNumber,
+          uid: `${docket.caseNumber} ${i}`,
+          guid: `${docket.caseNumber} ${i}`,
+          filingType: docket.file[i],
+          sentenceCompletedDate: docket.completed,
+        }))
+      ),
+    },
+    responses: { phone: '802-555-0100' },
+  };
+}
