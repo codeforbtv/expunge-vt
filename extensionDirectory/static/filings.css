@@ -727,6 +727,14 @@ p.filing-dated-city {
     border-left: 0.01in solid #000;
     border-right: 0.01in solid #000;
   }
+  /*
+   * Those lines stop where the table does, so the last petition is stretched to the bottom of its
+   * page. A page holds 9.3in. Asking for slightly less, and leaving a nearly full page alone, means
+   * this can never add a blank page.
+   */
+  .all-filings section:last-child .page:last-child {
+    height: calc-size(auto, max(size, round(up, size - 0.1in, 9.29in)));
+  }
   /* Keep this inside the page: anything past the bottom edge covers the top of the next page */
   .footer {
     position: fixed;

@@ -26,6 +26,26 @@ describe('what goes at the edges of a printed page', () => {
     expect((await print(true)) === (await print(false)), 'the same printout').to.equal(true);
   });
 
+  it('runs the lines at the sides down the whole last page, without adding a page', async () => {
+    await saveCase({ counts: [count] });
+    const page = await openPage('filings.html');
+    const last = '.all-filings section:last-child .page:last-child';
+    const pages = async () => (await page.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type \/Page\b/g).length;
+    await page.$eval(last, (el) => el.insertAdjacentHTML('beforeend', '<div id="more"></div>'));
+    await page.addStyleTag({ content: `.as-before ${last} { height: auto !important; }` });
+    for (const inches of [0, 3.3, 3.4, 3.5, 6, 12.7, 12.8]) {
+      await page.evaluate((inches) => { document.getElementById('more').style.height = `${inches}in`; }, inches);
+      await page.emulateMediaType('print');
+      const sheets = await page.$eval(last, (el) => el.getBoundingClientRect().height / 96 / 9.29);
+      await page.emulateMediaType(null);
+      expect(Math.abs(sheets - Math.round(sheets)), `${inches}in more text fills whole pages`).to.be.below(0.012);
+      const stretched = await pages();
+      await page.evaluate(() => document.documentElement.classList.add('as-before'));
+      expect(stretched, `pages with ${inches}in more text`).to.equal(await pages());
+      await page.evaluate(() => document.documentElement.classList.remove('as-before'));
+    }
+  });
+
   it('prints our own one-line footer, Vermont Legal Aid’s, the office’s, or none', async () => {
     for (const [settings, footer] of [
       [{}, 'Vermont Legal Aid, Inc. | (800) 889-2047'],
