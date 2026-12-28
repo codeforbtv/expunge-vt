@@ -1,25 +1,43 @@
 {
   "name": "expungevt",
-  "version": "3.3.0",
+  "version": "6.0.0",
   "description": "",
   "main": "background.js",
   "dependencies": {
     "@fortawesome/fontawesome-free": "^5.13.0",
     "bootstrap": "^4.4.1",
     "bootstrap4-toggle": "^3.6.1",
+    "dayjs": "^1.11.9",
+    "dompurify": "^3.5.2",
     "gumshoejs": "^5.1.2",
     "jquery": "^3.6.0",
-    "moment": "^2.24.0",
+    "marked": "^18.4.4",
+    "pinia": "^2.1.7",
+    "popper.js": "^1.16.1",
     "smooth-scroll": "^16.1.3",
-    "vue": "^2.6.11"
+    "vue": "^3.1.0"
   },
   "devDependencies": {
-    "prettier": "^2.0.5"
+    "@vue/compiler-sfc": "^3.2.37",
+    "chai": "^4.3.7",
+    "esbuild": "^0.17.5",
+    "esbuild-plugin-vue3": "^0.3.0",
+    "mocha": "^10.2.0",
+    "npm-run-all": "^4.1.5",
+    "prettier": "^2.0.5",
+    "puppeteer": "^20.9.0"
   },
   "scripts": {
     "pretty-up": "npx prettier --write \"./**/*.{js,html,css}\"",
     "pretty-check": "npx prettier --check \"./**/*.{js,html,css}\"",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node ./node_modules/mocha/bin/mocha.js --require mocha-fixtures.mjs --config .mocharc.js --parallel \"test/**/*.spec.mjs\"",
+    "check-dockets": "node test/check-dockets.mjs",
+    "test:unit": "node ./node_modules/mocha/bin/mocha.js --config .mocharc.js \"test/unit/*.spec.mjs\"",
+    "build": "node build.js",
+    "zip": "node make-zip.mjs",
+    "make-logos": "node make-logos.mjs",
+    "make-sample": "node practice/pages.mjs",
+    "build:watch": "echo 'TODO: Setup watch building'"
   },
   "keywords": [],
   "author": "",

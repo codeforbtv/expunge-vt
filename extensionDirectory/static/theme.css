@@ -1,0 +1,372 @@
+/*
+ * What the extension's own pages share: the logo's colors and lettering, the bar across the top, the
+ * riveted plates, and dark and light mode (see theme.js). Load this after Bootstrap. The modes are
+ * for the screen only, so they can't change what prints, and petitions (.page) are always light.
+ */
+@font-face {
+  font-family: 'Alfa Slab One';
+  src: url('fonts/AlfaSlabOne.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Black Ops One';
+  src: url('fonts/BlackOpsOne.woff2') format('woff2');
+}
+
+/* The logo's colors, the same in both modes */
+:root {
+  --sun: #ff6b3d;
+  --steel: #1f2a37;
+  --paper: #fff1dc;
+}
+
+@media screen {
+  :root,
+  .page {
+    color-scheme: light;
+    --ground: #f5eddf; /* behind everything */
+    --panel: #fffcf6;
+    --panel-top: #fbf1e0;
+    --field: #fff;
+    --line: #d5c7af;
+    --ink: #1f2a37;
+    --soft-ink: #5c6470;
+    --faint: rgba(31, 42, 55, 0.45);
+    --link: #ad3a12;
+    --good: #1c7a35;
+    --bad: #b3261e;
+  }
+  :root {
+    --page-label: var(
+      --ink
+    ); /* what's written above a petition follows the mode, though */
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --ground: #1f2a37;
+    --panel: #293646;
+    --panel-top: #324154;
+    --field: #18212c;
+    --line: #536274;
+    --ink: #fff1dc;
+    --soft-ink: #c8c5bf;
+    --faint: rgba(255, 241, 220, 0.45);
+    --link: #ff9a78;
+    --good: #7be09a;
+    --bad: #ff9d94;
+  }
+
+  body {
+    color: var(--ink);
+    background: var(--ground);
+    accent-color: var(--sun);
+  }
+  a,
+  a:hover {
+    color: var(--link);
+  }
+  :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--sun);
+    outline-offset: 2px;
+  }
+
+  /* ---- The bar across the top: steel in both modes, with the sun coming up at one end ---- */
+
+  .brand-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 3px solid var(--sun);
+    color: var(--paper);
+    background: var(--steel);
+    isolation: isolate;
+  }
+  :where(.brand-bar) {
+    position: relative; /* unless the page pins it to the top */
+  }
+  .brand-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: repeating-conic-gradient(
+      from -5deg at 40px 100%,
+      var(--sun) 0 10deg,
+      transparent 0 20deg
+    );
+    -webkit-mask-image: radial-gradient(
+      circle at 40px 100%,
+      #000,
+      transparent 420px
+    );
+    opacity: 0.2;
+  }
+  .brand-bar__logo {
+    flex: none;
+    align-self: flex-end;
+    width: 60px;
+    height: 51px;
+    object-fit: cover;
+    object-position: top; /* cut at the horizon, which is the bar's own line */
+  }
+  .brand-bar h1 {
+    flex: 1;
+    margin: 0;
+    font: 400 20px/1.15 'Alfa Slab One', Rockwell, serif;
+  }
+
+  /* With buttons in it, and pinned to the top (components/page-bar.vue) */
+  .header-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    height: 60px;
+    padding: 0 0.8rem;
+  }
+  .header-bar-wrapper {
+    height: 60px;
+  }
+  /* Two lines at most, so a long name can't make the bar taller */
+  .header-bar h1 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    text-wrap: balance;
+  }
+  .header-bar__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  /* In a narrow window, the buttons are down to their icons */
+  @media (max-width: 1100px) {
+    .header-bar__controls .plate span {
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+  }
+
+  /* ---- Or a page's heading under the whole logo, as on the popup's first screen ---- */
+
+  .banner {
+    position: relative;
+    padding: 20px 24px;
+    border-bottom: 4px solid var(--sun);
+    text-align: center;
+    isolation: isolate;
+  }
+  .banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: repeating-conic-gradient(
+      from -5deg at 50% 100%,
+      var(--sun) 0 10deg,
+      transparent 0 20deg
+    );
+    -webkit-mask-image: radial-gradient(
+      circle at 50% 100%,
+      #000,
+      transparent 70%
+    );
+    opacity: 0.17;
+  }
+  .banner h1 {
+    margin: 4px 0 0;
+    font: 400 40px/1.1 'Alfa Slab One', Rockwell, serif;
+  }
+  .banner .theme-switch {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+  }
+
+  /* The edition's numeral, on a steel plate bolted on a little crooked */
+  .numeral {
+    --bolt: radial-gradient(circle, var(--steel) 22%, transparent 28%);
+    display: inline-block;
+    padding: 0.0926em 0.3149em 0.0556em;
+    border-radius: 3px;
+    color: var(--steel);
+    background: var(--bolt) 0 0 / 0.26em 0.26em no-repeat,
+      var(--bolt) 100% 0 / 0.26em 0.26em no-repeat,
+      var(--bolt) 0 100% / 0.26em 0.26em no-repeat,
+      var(--bolt) 100% 100% / 0.26em 0.26em no-repeat, var(--sun);
+    font: 400 24px/1 'Black Ops One', 'Alfa Slab One', sans-serif;
+    transform: rotate(7deg);
+  }
+
+  /* ---- The switch: a sun and a moon, with the mode in use lit up ---- */
+
+  :where(.theme-switch) {
+    position: relative; /* unless the page puts it in a corner */
+  }
+  .theme-switch {
+    flex: none;
+    display: flex;
+    padding: 0;
+    border: 2px solid var(--paper);
+    border-radius: 15px;
+    color: var(--paper);
+    background: var(--steel);
+  }
+  .theme-switch::before {
+    content: '';
+    position: absolute;
+    inset: 0 50% 0 0;
+    border-radius: 13px;
+    background: var(--sun);
+    transition: transform 0.2s;
+  }
+  [data-theme='dark'] .theme-switch::before {
+    transform: translateX(100%);
+  }
+  .theme-switch svg {
+    position: relative;
+    width: 29px;
+    height: 24px;
+    padding: 4px 0;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  [data-theme='light'] .theme-switch__sun,
+  [data-theme='dark'] .theme-switch__moon {
+    color: var(--steel);
+  }
+  .theme-switch span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  [data-theme='light'] .theme-switch__to-light,
+  [data-theme='dark'] .theme-switch__to-dark {
+    display: none;
+  }
+
+  /* ---- Riveted plates: light on dark, or dark on light ---- */
+
+  .plate {
+    --plate: var(--ink);
+    --mark: var(--ground);
+    --corner: 9px;
+    --rivet: radial-gradient(circle, var(--mark) 19%, transparent 25%);
+    border-radius: 4px;
+    background: var(--rivet) 0 0 / var(--corner) var(--corner) no-repeat,
+      var(--rivet) 100% 0 / var(--corner) var(--corner) no-repeat,
+      var(--rivet) 0 100% / var(--corner) var(--corner) no-repeat,
+      var(--rivet) 100% 100% / var(--corner) var(--corner) no-repeat,
+      var(--plate);
+  }
+  .brand-bar .plate {
+    --plate: var(--paper);
+    --mark: var(--steel);
+  }
+  .plate.plate--sun {
+    --plate: var(--sun);
+    --mark: var(--steel);
+  }
+  .plate--button {
+    padding: 7px 14px;
+    border: 2px solid var(--plate);
+    color: var(--mark);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .plate--button.plate--button:hover:not(:disabled) {
+    --mark: var(--steel);
+    border-color: var(--sun);
+    color: var(--mark);
+    background-color: var(--sun);
+    box-shadow: 0 0 20px rgba(255, 107, 61, 0.45);
+    text-decoration: none;
+  }
+  .plate--button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .plate--button:disabled {
+    --mark: var(--faint);
+    border-color: var(--faint);
+    color: var(--soft-ink);
+    background-color: transparent;
+    cursor: not-allowed;
+  }
+
+  /* ---- Bootstrap's parts, in our colors ---- */
+
+  .form-control,
+  .form-control:focus {
+    border-color: var(--line);
+    color: var(--ink);
+    background-color: var(--field);
+  }
+  .form-control:focus {
+    border-color: var(--sun);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 107, 61, 0.3);
+  }
+  .form-control::placeholder {
+    color: var(--soft-ink);
+    opacity: 0.8;
+  }
+  .card,
+  .modal-content {
+    border-color: var(--line);
+    background-color: var(--panel);
+  }
+  .card-header {
+    border-color: var(--line);
+    background-color: var(--panel-top);
+  }
+  .modal-header,
+  .modal-footer,
+  hr {
+    border-color: var(--line);
+  }
+  .modal-title {
+    font: 400 20px/1.3 'Alfa Slab One', Rockwell, serif;
+  }
+  .close,
+  .close:hover {
+    color: var(--ink);
+    text-shadow: none;
+  }
+  .btn-outline-secondary {
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  .btn-outline-secondary:hover {
+    border-color: var(--ink);
+    color: var(--ground);
+    background-color: var(--ink);
+  }
+  .btn-outline-danger {
+    border-color: var(--bad);
+    color: var(--bad);
+  }
+  .alert-warning {
+    border-color: var(--sun);
+    color: var(--ink);
+    background-color: var(--panel-top);
+  }
+}
+
+@media print {
+  .theme-switch {
+    display: none;
+  }
+}

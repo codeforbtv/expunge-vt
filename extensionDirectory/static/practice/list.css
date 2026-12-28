@@ -1,0 +1,111 @@
+/* The list of practice dockets. Its colors, banner and lettering are in ../theme.css. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+.banner p {
+  margin: 8px 0 0;
+  font-size: 18px;
+}
+main {
+  max-width: 1168px;
+  margin: 32px auto 48px;
+  padding: 0 24px;
+}
+.steps {
+  max-width: 760px;
+  margin: 0 auto 36px;
+  padding-left: 28px;
+}
+.steps li {
+  padding: 3px 0 3px 6px;
+}
+.steps li::marker {
+  color: var(--sun);
+  font-weight: 700;
+}
+
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.plate {
+  --plate: var(--paper);
+  --mark: var(--steel);
+  --corner: 20px;
+  padding: 20px 28px;
+  color: var(--steel);
+}
+[data-theme='light'] .plate {
+  --plate: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+}
+h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.plate > p {
+  margin: 0;
+}
+.plate ul {
+  margin: 10px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.plate li a {
+  display: inline-block;
+  margin: 3px 6px 3px 0;
+  padding: 4px 12px;
+  border-radius: 4px;
+  color: var(--paper);
+  background: var(--steel);
+  font-weight: 700;
+  text-decoration: none;
+}
+.plate li a:hover {
+  color: var(--steel);
+  background: var(--sun);
+}
+summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+summary:hover {
+  text-decoration: underline;
+}
+details p {
+  margin: 10px 0 0;
+}
+table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.35;
+}
+td:first-child {
+  white-space: nowrap;
+}
+th,
+td {
+  padding: 5px 8px 5px 0;
+  border-bottom: 1px solid rgba(31, 42, 55, 0.3);
+  text-align: left;
+  vertical-align: top;
+}
+a,
+a:hover {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+footer {
+  max-width: 760px;
+  margin: 36px auto 0;
+  text-align: center;
+}

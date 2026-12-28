@@ -1,0 +1,1034 @@
+/* Helpers ----------------*/
+
+.indent {
+  text-indent: 2em;
+}
+.bold {
+  font-weight: bold;
+}
+.italic {
+  font-style: italic;
+}
+
+a.btn {
+  margin-left: 8px;
+}
+
+/* No filings message */
+
+.no-filings {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 300px;
+  text-align: center;
+  padding: 4rem;
+}
+
+.no-filings .alert {
+  max-width: 50%;
+  margin: auto;
+}
+.no-filings .plate {
+  margin-top: 0.75rem;
+}
+
+.disclaimer-message {
+  max-width: 65rem;
+  width: 70%;
+  min-width: 50rem;
+  margin-left: 19rem;
+  margin-right: auto;
+  margin-top: 2rem;
+  padding: 1rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background-color: var(--panel);
+}
+
+/* reset page font sizes */
+.page p,
+.page h1 {
+  margin-bottom: 0;
+  font-size: 20px;
+}
+
+/* Sidebar Nav */
+
+.filing-nav {
+  position: fixed;
+  top: 60px;
+  height: calc(100vh - 60px);
+  left: 0;
+  padding: 1rem;
+  z-index: 9;
+  border-right: 1px solid var(--line);
+  background-color: var(--panel);
+  width: 17em;
+  overflow-y: scroll;
+  padding-top: 40px;
+}
+.filing-nav ol {
+  padding: 0;
+  padding-left: 0.25rem;
+}
+.filing-nav__option {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0.75rem;
+  font-weight: normal;
+  line-height: 1.3;
+}
+.filing-nav__option input {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  margin-top: 0.1em;
+}
+.filing-nav__option small {
+  display: block;
+  color: var(--soft-ink);
+}
+.filing-nav__parent-link {
+  font-weight: bold;
+  font-size: 1rem;
+  list-style: none;
+}
+.filing-nav__parent-link a {
+  color: var(--ink);
+}
+
+/* TODO: cover sheet links probably shouldn't have a "filing" class - they aren't filings */
+.cover-sheet .filing-nav__child-link,
+.cover-sheet .filing-nav__child-link:last-child {
+  border-width: 0;
+}
+.filing-nav__child-link.petition-type__NoA {
+  background-color: var(--panel-top);
+}
+.filing-nav__child-link {
+  font-weight: normal;
+  transition: box-shadow 0.1s ease-in-out, transform 0.1s ease-in-out;
+  color: var(--link);
+  font-size: 16px;
+  margin-left: 0;
+  border: 1px solid var(--line);
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+.filing-nav__child-link:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.filing-nav__child-link a {
+  color: var(--link);
+  line-height: 0.9em;
+}
+.active.filing-nav__child-link {
+  box-shadow: -5px 0 0 0 var(--sun);
+  transform: translateX(5px);
+  border-right-width: 5px;
+  border-right-color: var(--sun);
+}
+.filing-nav__counts {
+  color: var(--soft-ink);
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 0.75em;
+}
+
+/* Move list numbers inside blue <li> borders */
+.filing-nav__child-link::marker {
+  color: transparent;
+}
+.filing-nav__parent-link ol {
+  list-style: none;
+  counter-reset: petition-counter;
+}
+
+li.filing-nav__child-link {
+  counter-increment: petition-counter;
+  padding-left: 30px;
+}
+li.filing-nav__child-link a::before {
+  content: counter(petition-counter) '. ';
+  padding: 5px;
+  font-size: 1rem;
+  position: absolute;
+  left: 24px;
+  text-align: right;
+  width: 2em;
+}
+li.filing-nav__child-link.active a::before {
+  left: 0px;
+}
+
+/* Title section above each document */
+
+.document-meta-data {
+  position: absolute;
+  top: -60px;
+  left: 0;
+  margin-bottom: -50px;
+  color: var(--page-label);
+  font-size: 1rem;
+  font-family: sans-serif;
+  text-align: left;
+}
+p.document-meta-data__title {
+  font-size: 1.25rem;
+  margin-bottom: 0;
+}
+p.document-meta-data__body {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+/* Formatting for page elements Print & Screen */
+
+.page {
+  font-family: 'Times New Roman', Times, serif;
+  text-align: left;
+  font-size: 20px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.filing-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: stretch;
+  margin-bottom: .5rem;
+}
+
+.filing-header__title {
+  text-transform: uppercase;
+  text-align: center;
+  width: 100%;
+  margin-top: 0.25rem;
+  margin-bottom: 0.2rem;
+  font-weight: 600;
+}
+
+.filing-header__half {
+  width: 50%;
+}
+
+.docket-number__label {
+  font-weight: 600;
+}
+.docket-caption {
+  display: flex;
+  padding: 0.1em 0.4em;
+  border: 2px solid black;
+}
+.docket-caption__names {
+  width: 100%;
+}
+.docket-caption__label {
+  font-style: italic;
+}
+.docket-caption__party {
+  text-transform: uppercase;
+}
+
+.filing-header__docket-number {
+  text-align: right;
+  display: inline-block;
+}
+
+.filing-header__court,
+.docket-number__division,
+.docket-number__label {
+  text-transform: uppercase;
+}
+.docket-number input {
+  max-width: 11rem;
+  width: 50%;
+  min-width: 9rem;
+}
+
+.page .filing-title {
+  margin:auto;
+  max-width: 500px;
+  margin-top: .5rem;
+}
+
+.page .filing-title,
+.page .filing__title,
+.page .petition__title {
+  text-decoration: underline;
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.filing-body p,
+.filing-body > .indent {
+  line-height: 1.3;
+  margin-bottom: 0.5em;
+}
+.filing-body__response textarea {
+  width: 100%;
+}
+
+.from-block,
+.to-date-block {
+  display: flex;
+  flex-direction: row;
+}
+
+.generic-logo {
+  width: 30%;
+  height: auto;
+  align-self: flex-start;
+  margin-right: 35px;
+}
+
+/* A square logo prints about an inch high. A wide one gets more room, so its lettering can be read. */
+.custom-logo {
+  max-width: 30%;
+  max-height: 1.05in;
+  align-self: flex-start;
+  margin-right: 35px;
+}
+.custom-logo--missing,
+.custom-logo__problem {
+  display: none;
+}
+.custom-logo--missing + .custom-logo__problem {
+  display: block;
+  max-width: 14rem;
+  margin-right: 35px;
+  color: #b3261e;
+  font: 0.85rem/1.4 sans-serif;
+}
+
+.vla-logo {
+  width: auto;
+  height: 8.5%;
+  margin-right: 35px;
+  min-height: 50px;
+}
+
+.to-date-block {
+  width: 100%;
+}
+.to-block {
+  width: 70%;
+}
+.date-block {
+  text-align: right;
+  width: 30%;
+}
+
+/* Petitions, laid out like the court's forms */
+
+.court-form {
+  line-height: 1.3;
+}
+.filing-body.court-form li {
+  list-style-position: outside;
+  text-indent: 0;
+}
+.court-form__questions {
+  padding-left: 1.5em;
+}
+.court-form__questions > li {
+  margin-bottom: 0.9em;
+}
+.court-form ol[type='a'] {
+  padding-left: 2.6em;
+}
+.court-form ol[type='a'] > li {
+  margin-bottom: 0.25em;
+}
+.court-form__questions p {
+  margin-bottom: 0.25em;
+}
+.court-form__answers {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.75em;
+}
+.court-form__choices {
+  padding-left: 1.3em;
+}
+/* An on-screen option between two questions. It must not use up a question number. */
+.court-form__option {
+  list-style: none;
+  counter-increment: list-item 0;
+  padding: 0.35rem 0.75rem;
+  border-left: 5px solid #e0a800;
+  background: #fff8e1;
+  font: 0.95rem sans-serif;
+}
+.court-form__option label {
+  margin: 0;
+}
+.court-form__option input {
+  margin-right: 0.25rem;
+}
+.court-form__name {
+  margin-top: 0.5em;
+}
+.court-form__copy {
+  margin-top: 1em;
+}
+.filing-closing__date-box.court-form__date {
+  margin-left: 0;
+  margin-right: 35px;
+}
+
+.check-box {
+  cursor: pointer;
+}
+.check-box--fixed {
+  cursor: default;
+}
+.check-box__mark {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.45em;
+  border: 1.5px solid #000;
+  font: bold 0.75em/1 Arial, Helvetica, sans-serif;
+  text-align: center;
+  vertical-align: 0.05em;
+}
+
+.check-box + .count-dates {
+  margin-left: 0.35em;
+}
+.court-form__yes-no {
+  white-space: nowrap;
+}
+.court-form__yes-no .check-box + .check-box {
+  margin-left: 1em;
+}
+
+.blank-line {
+  display: inline-block;
+  min-width: 9em;
+  border-bottom: 1px solid #000;
+}
+.blank-line--long {
+  min-width: 18em;
+}
+.write-in textarea {
+  width: 100%;
+}
+.write-in__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.write-in__line {
+  height: 1.7em;
+  border-bottom: 1px solid #000;
+}
+
+.form-table {
+  width: 100%;
+  margin: 0.4em 0;
+}
+.form-table th,
+.form-table td {
+  padding: 0.15em 0.4em;
+  border: 1px solid #000;
+  overflow-wrap: anywhere;
+}
+.form-table th {
+  text-align: center;
+}
+.form-table .form-table__number {
+  width: 2em;
+  white-space: nowrap;
+}
+.form-table .form-table__short {
+  width: 19%;
+  text-align: center;
+}
+.form-table__blank td {
+  height: 1.8em;
+}
+
+/* Notes for the attorney above a petition. Never printed. */
+.filing-notes {
+  margin: -4.5rem -4rem 2rem;
+  padding: 0.75rem 1rem;
+  border-left: 5px solid #e0a800;
+  background: #fff8e1;
+  font-family: sans-serif;
+}
+.filing-notes ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+.filing-notes li,
+.filing-notes p.filing-notes__title {
+  font-size: 0.95rem;
+}
+.filing-notes p.filing-notes__title {
+  font-weight: bold;
+}
+
+.filing-closing {
+  margin-top: 1.5rem;
+}
+.filing-closing.filing-closing--align-right {
+  display: flex;
+  justify-content: flex-end;
+}
+.filing-closing__signature-area {
+  display: flex;
+  line-height: 1.3;
+}
+.filing-closing__signature-box {
+  border-top: 1.5px solid black;
+  width: 65%;
+  margin-top: 2.5rem;
+  padding-top: 0.25rem;
+}
+.filing-closing__date-area-prose {
+  margin: 2.5rem 0 0 2.5rem;
+  border-top: 1.5px solid black;
+  width: 25%;
+}
+
+.filing-closing__date-box {
+  border-top: 1.5px solid black;
+  margin-left: 35px;
+  width: 25%;
+  margin-top: 2.5rem;
+  padding-top: 0.25rem;
+}
+.filing-closing__contact-box {
+  margin-top: 2rem;
+}
+.filing-closing__phone {
+  margin-top: 1rem;
+}
+
+.stipulated-closing {
+  margin-top: 1.5rem;
+}
+p.filing-dated-city {
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Ordered Lists */
+
+.filing-body li {
+  list-style-position: inside;
+  text-indent: -1em;
+  }
+/* Use "fill-in" for a solid underline where people need to fill in 
+ * information. Use one of the cascading modifiers to get the desired width. 
+ */
+.fill-in {
+  border-bottom: 1.5px solid #000;
+  display: inline-block;
+}
+.fill-in.half-width {
+  width: 360px;
+}
+.fill-in.quarter-width {
+  width: 145px;
+}
+.fill-in.word-width {
+  width: 100px;
+}
+.fill-in.digit-width {
+  width: 40px;
+}
+
+/* CHeckout sheet */
+.client-checkout-header {
+  display: flex;
+  flex-direction: row;
+  margin-bottom: 1rem;
+}
+
+.client-checkout-header-left {
+  width: 40%;
+  margin-right: 10px;
+}
+.client-checkout-header-right {
+  width: 55%;
+}
+
+.pro-se {
+  outline: 2px solid black;
+  font-size: 18px !important;
+  padding: 3px;
+}
+
+.county-header {
+  border-top: 3px solid black;
+  /*border-bottom: 1px solid black;*/
+  margin-bottom: 3px;
+}
+
+.atty-note-box {
+  border-bottom: 1px solid black;
+}
+
+.client-text {
+  width: 80% !important;
+}
+
+.summary-table td {
+  padding: 3px !important;
+}
+
+.summary-table .count-row {
+  counter-increment: rowNumber;
+}
+
+.summary-table .count-row td:first-child::before {
+  content: counter(rowNumber);
+  min-width: 1em;
+  margin-right: 0.5em;
+}
+
+.date-list {
+  text-align: center;
+  display: flex;
+  flex-direction: row;
+}
+
+.pill {
+  text-align: center;
+  width: 150px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+.pill.pill--rounded {
+  border-radius: 500px;
+  margin: 0;
+  padding: 0;
+  margin-right: 5px;
+  padding: 0px 5px 0px 5px;
+}
+
+.pill.pill--outline-black {
+  border: 1px solid #555;
+  color: #555;
+  background-color: transparent;
+}
+
+@media screen {
+  body {
+    margin: 0;
+  }
+  .page {
+    max-width: 65rem;
+    width: 70%;
+    min-width: 50rem;
+    padding: 6rem;
+    height: 100%;
+    border: 2px solid #ddd;
+    margin-left: 19rem;
+    margin-right: auto;
+    margin-top: 8rem;
+    position: relative;
+    min-height: 50rem;
+    color: #212529;
+    background: #fff;
+  }
+  .footer,
+  .page-top,
+  .page-bottom {
+    display: none;
+  }
+  .no-visible {
+    display: none !important;
+  }
+  .page:last-of-type {
+    margin-bottom: 100px;
+  }
+  .all-filings,
+  .extra-pages {
+    width: 100%;
+    min-width: 70rem;
+  }
+
+  /* Styles UI Inputs */
+  .page input,
+  .page textarea {
+    border: 1px dotted black;
+    background-color: #ffb;
+    padding: 0.25rem;
+  }
+  .count-item__textarea {
+    width: 100%;
+    height: 2.15rem;
+    margin-bottom: -2px;
+    margin-top: 3px;
+  }
+}
+
+@media print {
+  /*
+   * With no page margin, Chrome has nowhere to print the date and the web address. The margins are
+   * part of the document instead: the first and last rows of its tables, which repeat on every page.
+   * Bootstrap loads after this file and asks for A3 paper and a wide page, hence !important.
+   */
+  @page {
+    size: letter portrait !important;
+    margin: 0;
+  }
+  html body {
+    min-width: 0 !important;
+    padding: 0 0.5in;
+  }
+  body {
+    line-height: 1.3;
+    color: #000;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .page {
+    page-break-before: always;
+    position: relative;
+    overflow: visible;
+    background: #fff;
+    margin: 0;
+    padding-left: 0.25in;
+    padding-right: 0.25in;
+  }
+  .extra-documents-top .page:first-child,
+  .all-filings section:first-child .page:first-child {
+    page-break-before: avoid;
+  }
+
+  .all-filings,
+  .extra-pages {
+    width: 100%;
+  }
+  .page-top td {
+    height: 0.75in;
+  }
+  .page-bottom td {
+    height: 0.5in;
+  }
+  /* The text stops above the footer */
+  .page-bottom .footer-space td {
+    height: 0.45in;
+  }
+  .all-filings > tbody > tr > td,
+  .all-filings .footer-space td {
+    border-left: 0.01in solid #000;
+    border-right: 0.01in solid #000;
+  }
+  /* Keep this inside the page: anything past the bottom edge covers the top of the next page */
+  .footer {
+    position: fixed;
+    bottom: 0.5in;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    font: 9pt/1.3 'Times New Roman', Times, serif;
+    text-align: center;
+  }
+
+  .form-table tr,
+  .summary-table tr,
+  .court-form__answers,
+  .court-form__consent {
+    page-break-inside: avoid;
+  }
+  /* Keep blank lines, and the first rows of a table, with their question */
+  .court-form__questions > li:has(.write-in__line),
+  .court-form__heading {
+    page-break-inside: avoid;
+  }
+  .court-form__heading {
+    page-break-after: avoid;
+  }
+  .summary-table__heading {
+    page-break-after: avoid;
+  }
+  .filing-closing {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+  /* A margin after the last line can spill onto a page of its own */
+  .court-form__copy,
+  .stipulated-closing p:last-child,
+  .all-filings > tbody > tr > td,
+  .extra-pages > tbody > tr > td {
+    margin-bottom: 0 !important;
+    padding-bottom: 0;
+  }
+  .filing-body__response {
+    page-break-inside: auto;
+  }
+  .filing-closing__signature-box,
+  .filing-closing__date-box,
+  .filing-closing__date-area-prose {
+    margin-top: 0.5in;
+  }
+
+  /* Font Size Adjustments */
+  body {
+    font-size: 12pt;
+  }
+  .page,
+  p,
+  .page .filing-title,
+  .page .header__title,
+  td,
+  th {
+    font-size: 12pt;
+  }
+  .page p,
+  .page h1 {
+    font-size: 12pt;
+  }
+
+  .extra-pages:not(table:only-of-type) {
+    page-break-after: always;
+  }
+  /* The rules down the sides stop where the last document does, so stretch it to fill the page */
+  .all-filings section:last-child .page:last-child {
+    min-height: calc(100vh - 1.85in);
+  }
+}
+
+/* cover letter */
+.custom-note {
+  width: 100%;
+  height: auto;
+}
+.atty-block {
+  width: 100%;
+  padding-top: 15px;
+}
+.atty-block input,
+.atty-block textarea {
+  width: 100%;
+}
+
+/*manage-counts page*/
+.edit-count {
+  max-width: 62rem;
+  margin: 1.5rem auto;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--sun);
+  border-radius: 4px;
+  background: var(--panel);
+}
+.edit-count__title {
+  font: 400 1.25rem/1.3 'Alfa Slab One', Rockwell, serif;
+  overflow-wrap: break-word;
+}
+.edit-count label {
+  margin-right: 1rem;
+  font-size: 0.9rem;
+}
+.edit-count label textarea {
+  width: 22rem;
+}
+.edit-count .edit-count__wide {
+  width: 70%;
+}
+.edit-count .edit-count__check {
+  font-size: 1rem;
+}
+.edit-count .alert {
+  margin-bottom: 0.5rem;
+}
+
+/* MODAL SETTINGS */
+/* Each name is beside its box, which keeps the window short */
+.modal-dialog:has(.settings) {
+  max-width: 40rem;
+}
+.settings label {
+  display: grid;
+  grid-template-columns: 13rem 1fr;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+}
+.settings .settings__check {
+  display: flex;
+}
+.settings .form-control {
+  height: auto;
+  padding: 0.25rem 0.5rem;
+}
+.settings textarea {
+  field-sizing: content; /* as tall as the address */
+  min-height: calc(2lh + 0.5rem + 2px);
+}
+.settings__check input {
+  width: 1.2em;
+  height: 1.2em;
+  margin-right: 0.5em;
+}
+
+.fee-label {
+  width: 100px;
+  margin-left: 25px;
+  font-weight: bold;
+}
+.dollar {
+  font: 1.5em bold;
+  margin: 0 3px 0 3px;
+}
+.fee-row input {
+  width: 100px;
+}
+.fee-row {
+  display: flex;
+  flex-direction: row;
+  margin: 3px;
+}
+.disable-box {
+  opacity: 0.45;
+}
+.page .disable-box input {
+  background-color: #fff;
+}
+
+.fee-check-box {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  margin: 0.5rem 0;
+  border-radius: 4px;
+  padding: 0.5rem;
+  background: #fff8e1;
+  font: 1rem sans-serif;
+}
+
+.fee-check-box span {
+  margin: 5px 15px 5px 10px;
+}
+.prior-law-option {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+.prior-law-option p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.form-check {
+  display: flex;
+  flex-direction: row;
+}
+
+.switch_box {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+}
+
+/* Switch 4 Specific Style Start */
+
+.form-check-label {
+  text-align: center;
+  width: 100%;
+}
+
+.input_wrapper {
+  width: 80px;
+  height: 40px;
+  position: relative;
+  cursor: pointer;
+}
+
+.input_wrapper input[type='checkbox'] {
+  width: 80px;
+  height: 40px;
+  cursor: pointer;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background: #315e7f;
+  border-radius: 2px;
+  position: relative;
+  outline: 0;
+  -webkit-transition: all 0.2s;
+  transition: all 0.2s;
+}
+
+.input_wrapper input[type='checkbox']:after {
+  position: absolute;
+  content: '';
+  top: 3px;
+  left: 3px;
+  width: 34px;
+  height: 34px;
+  background: #dfeaec;
+  z-index: 2;
+  border-radius: 2px;
+  -webkit-transition: all 0.35s;
+  transition: all 0.35s;
+}
+
+.input_wrapper svg {
+  position: absolute;
+  top: 50%;
+  -webkit-transform-origin: 50% 50%;
+  transform-origin: 50% 50%;
+  fill: #fff;
+  -webkit-transition: all 0.35s;
+  transition: all 0.35s;
+  z-index: 1;
+}
+
+.input_wrapper .is_checked {
+  width: 18px;
+  left: 18%;
+  -webkit-transform: translateX(190%) translateY(-30%) scale(0);
+  transform: translateX(190%) translateY(-30%) scale(0);
+}
+
+.input_wrapper .is_unchecked {
+  width: 15px;
+  right: 10%;
+  -webkit-transform: translateX(0) translateY(-30%) scale(1);
+  transform: translateX(0) translateY(-30%) scale(1);
+}
+
+/* Checked State */
+.input_wrapper input[type='checkbox']:checked {
+  background: #23da87;
+}
+
+.input_wrapper input[type='checkbox']:checked:after {
+  left: calc(100% - 37px);
+}
+
+.input_wrapper input[type='checkbox']:checked + .is_checked {
+  -webkit-transform: translateX(0) translateY(-30%) scale(1);
+  transform: translateX(0) translateY(-30%) scale(1);
+}
+
+.input_wrapper input[type='checkbox']:checked ~ .is_unchecked {
+  -webkit-transform: translateX(-190%) translateY(-30%) scale(0);
+  transform: translateX(-190%) translateY(-30%) scale(0);
+}
+
+/* Switch 4 Specific Style End */
