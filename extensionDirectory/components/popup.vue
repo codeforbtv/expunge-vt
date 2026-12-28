@@ -3,38 +3,46 @@ import $ from 'jquery';
 import { toRaw } from 'vue';
 import { storeToRefs } from 'pinia';
 
+import filingTypeSelect from './filing-type-select.vue';
 import pillsRow from './pills-row.vue';
 
 import {
+  caseNumber,
   openPetitionsPage,
   confirmClearData,
+  currentNotices,
   dateFormatSimple,
   detectChangesInChromeStorage,
   devLog,
+  docketLink,
   getError,
   loadAll,
   maxDate,
   nl2br,
   openManagePage,
+  romanNumeral,
   saveCounts,
   saveResponses,
   saveSettings,
   sinceNow,
   stringAgeInYearsAtDate,
-  toCountyCode,
+  textWithLinks,
   todayDate,
 } from '../utils';
 
-import { useDataStore } from '../store.mjs';
+import { ageAt } from '../eligibility.mjs';
+import { defaultSettings, useDataStore } from '../store.mjs';
 
 // Vue.config.devtools = true;
 
 export default {
   // el: '#filing-app',
   components: {
+    filingTypeSelect,
     pillsRow,
   },
-  data() {return {
+  data() {
+    return ({
       settings,
       saved,
       responses,
@@ -42,30 +50,13 @@ export default {
       fines,
       countiesContact,
       popupHeadline,
+      notices,
       roleCoverLetterText,
       coverLetterContent,
       stipDef,
-    } = storeToRefs(useDataStore());
+    } = storeToRefs(useDataStore()));
   },
   watch: {
-    // Affects "consolidation" checkboxes in filings page header
-    // This watch ensures that "NoAs" checkbox IS checked when "Petitions" checkbox is checked
-    groupCounts: {
-      handler(value) {
-        if (value) {
-          this.settings.groupNoas = true;
-        }
-      },
-    },
-    // Affects "consolidation" checkboxes in filings page header
-    // This watch ensures that "Petitions" checkbox IS NOT checked when unchecking "NoAs" checkbox
-    groupNoas: {
-      handler(value) {
-        if (!value) {
-          this.settings.groupCounts = false;
-        }
-      },
-    },
     responses: {
       handler() {
         this.saveResponses();
@@ -76,7 +67,7 @@ export default {
       handler() {
         this.saveSettings();
         //this.$nextTick(function () {
-          //vanilla js
+        //vanilla js
         //});
       },
       deep: true,
@@ -99,6 +90,7 @@ export default {
       function (data) {
         this.countiesContact = data['countyContacts'];
         this.popupHeadline = data.expungeHeadline;
+        this.notices = currentNotices(data.notices);
         this.roleCoverLetterText = data['roleText'];
         this.coverLetterContent = data['letter'];
         this.stipDef = data['stipDefinition'];
@@ -107,7 +99,7 @@ export default {
   },
   mounted() {
     this.loadAll();
-    detectChangesInChromeStorage(this, true);
+    detectChangesInChromeStorage(this);
 
     //This is to make sure dynamically created table are unique across tab in order to avoid errors
     this.uniqueId = this._uid;
@@ -120,16 +112,35 @@ export default {
       }
       openManagePage();
     },
-    addDocketCounts: function () {
+    addDocketCounts: async function () {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+      // Chrome won't run payload.js on the extension's own pages, so read a practice docket from here
+      const [page] = chrome.extension.getViews({ type: 'tab', tabId: tab.id });
+      const docket = page?.document.getElementById('roa-content');
+      if (docket) {
+        page.chrome.runtime.sendMessage({
+          domain: 'practice',
+          url: page.location.href,
+          rawDocket: docket.innerHTML,
+        });
+        return;
+      }
       // TODO: consider using content_scripts instead to avoid loading payload.js every time the
       // 'Add From Page' button is clicked.
       // see: https://stackoverflow.com/a/42989406/263900
-      chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
-        chrome.scripting.executeScript({
-          target: { tabId: tab.id },
-          files: ['payload.js'],
-        });
-      });
+      chrome.scripting
+        .executeScript({ target: { tabId: tab.id }, files: ['payload.js'] })
+        .catch(() =>
+          alert(
+            'ExpungeVT can’t read this page. Open a docket in this tab first, then click Add From Page.'
+          )
+        );
+    },
+    // Blank until the date is filled in. While its year is being typed, the date is centuries too early.
+    ageAtCompletion: function (count) {
+      const age = ageAt(count.sentenceCompletedDate, this.saved.defDOB);
+      return age >= 0 ? `(${age} yo)` : '';
     },
     confirmClearData: function () {
       confirmClearData(this);
@@ -199,22 +210,14 @@ export default {
     resetSettings: function (element) {
       if (confirm('Are you sure you want to reset setting to the defaults?')) {
         localStorage.removeItem(['localExpungeVTSettings']);
-        this.settings = {
-          attorney: '',
-          attorneyAddress: '',
-          attorneyPhone: '',
-          logoUrl:'',
-          footer1: '- Generated by ExpungeVT -',
-          footer2: '- A Code for BTV Project -',
-          role: 'AttyConsult',
-          forVla: true,
-        };
+        this.settings = defaultSettings();
       }
     },
     stringAgeInYearsAtDate: stringAgeInYearsAtDate,
     sinceNow: sinceNow,
     dateFormatSimple: dateFormatSimple,
-    toCountyCode,
+    caseNumber,
+    docketLink,
   },
   computed: {
     petitioner: function () {
@@ -227,115 +230,142 @@ export default {
     },
     maxDate: maxDate,
     todayDate: todayDate,
+    // The standing message, then any announcements. Both are read from the expungeVT-admin repository.
+    news: function () {
+      return [this.popupHeadline, ...this.notices.map(({ text }) => text)]
+        .filter(Boolean)
+        .map(textWithLinks);
+    },
+    // From the manifest: version 6.0 is edition VI, and the description starts with its tagline
+    edition: function () {
+      const {
+        version,
+        version_name,
+        description,
+      } = chrome.runtime.getManifest();
+      return {
+        numeral: romanNumeral(parseInt(version)),
+        tagline: description.split(':')[0],
+        // "version_name" is set on test versions only; see README.md
+        version: `Version ${version}${version_name ? `, ${version_name}` : ''}`,
+      };
+    },
   },
 };
 </script>
 
 <template>
-  <div id="coverDiv" class="empty-state" v-if="saved.counts.length == 0">
-    <div id="logoDivCover">
-      <img
-        id="code4btv"
-        src="/images/code4BTV-logo-300-300.png"
-        alt="Home"
-        class="logos"
-      />
-      <img
-        id="legal-aid"
-        src="/images/VLA_logo-200-97px.png"
-        alt="Home"
-        class="logos"
-      />
-    </div>
-    <div class="popup-edition-wrap">
-      <p class="popup-edition">ExpungeVT 5.1.3 - A New Manifest</p>
-    </div>
-    <div class="inset text-center button-div">
+  <div id="coverDiv" class="first-screen" v-if="saved.counts.length == 0">
+    <header class="dawn">
+      <!-- The logo in parts, so the sun can come up behind the scales -->
+      <svg class="dawn__picture" viewBox="0 34 512 406" aria-hidden="true">
+        <use class="dawn__sun" href="/images/logo.svg#sun" />
+        <use class="dawn__edge" href="/images/logo.svg#edge" />
+        <use href="/images/logo.svg#scales" />
+      </svg>
+      <div class="dawn__horizon"></div>
+      <h1 class="dawn__title">
+        ExpungeVT <span class="dawn__numeral">{{ edition.numeral }}</span>
+      </h1>
+      <p class="dawn__tagline">{{ edition.tagline }}</p>
+      <p class="dawn__version">{{ edition.version }}</p>
+    </header>
+
+    <div class="first-screen__actions">
       <button
         v-on:click="addDocketCounts"
-        class="add-docket-info btn btn-primary"
+        class="plate"
         :disabled="!settings.termsChecked"
       >
-        Add From Page <i class="fas fa-plus-circle"></i>
+        <i class="fas fa-plus-circle"></i> Add From Page
       </button>
       <button
         v-on:click="loadCaseFile"
-        class="add-docket-info btn btn-primary"
+        class="plate"
         :disabled="!settings.termsChecked"
       >
-        Load Case File<br /><i class="fas fa-file"></i>
+        <i class="fas fa-file"></i> Load Case File
       </button>
       <button
         v-on:click="addAndOpenManagePage"
-        class="edit-counts btn btn-primary"
+        class="plate"
         :disabled="!settings.termsChecked"
       >
-        Add/Edit <i class="fas fa-edit"></i>
+        <i class="fas fa-edit"></i> Add/Edit
       </button>
     </div>
-    <a class="title-page__link">
-      <div class="checkbox-container">
-        <label for="checkbox">
-          <input
-            type="checkbox"
-            id="checkbox"
-            v-model="settings.termsChecked"
-            class="checkbox-input"
-          />
-          <span class="checkmark"></span>
-        </label>
-        <span
-          >By checking this box to enable this app, you agree to all
-          <a target="_blank" href="disclaimer.html"
-            >Terms &amp; Conditions.<i class="fas fa-external-link-alt"></i></a
-        ></span>
-      </div>
-      <div
-        v-if="popupHeadline != ''"
-        id="introText"
-        v-html="popupHeadline"
-      ></div>
-      <div v-else></div>
-    </a>
-    <br />
-    <a
-      id="vtCourtsOnlineA"
-      class="title-page__link"
-      target="_blank"
-      href="https://portal.vtcourts.gov/Portal"
-    >
-      <p id="vtCourtsOnline">
-        <b
-          >Go to Vermont Judiciary Public Portal
-          <i class="fas fa-external-link-alt"></i
-        ></b>
-      </p>
-    </a>
-    <div class="donate-box">
-      <a
-        class="edit-counts btn btn-success donate title-page__link"
-        href="https://www.paypal.com/paypalme/c4btv"
-        target="_blank"
-        >Donate to<br />Code for BTV!&nbsp;&nbsp;&nbsp;<i
-          class="fas fa-hand-holding-usd"
-        ></i
-      ></a>
-      <a
-        class="edit-counts btn btn-primary donate title-page__link"
-        href="https://opencollective.com/act-fund"
-        target="_blank"
+
+    <label class="terms" for="checkbox">
+      <input
+        type="checkbox"
+        id="checkbox"
+        v-model="settings.termsChecked"
+        class="terms__input"
+      />
+      <span class="checkmark"></span>
+      <span
+        >By checking this box to enable this app, you agree to all
+        <a target="_blank" href="disclaimer.html"
+          >Terms &amp; Conditions.</a
+        ></span
       >
-        Donate to the Alliance of Civic Technologists!&nbsp;&nbsp;&nbsp;<i
-          class="fas fa-hand-holding-usd"
-        ></i>
-      </a>
+    </label>
+
+    <nav class="first-screen__links">
+      <a target="_blank" href="https://portal.vtcourts.gov/Portal"
+        >Go to Vermont Judiciary Public Portal
+        <i class="fas fa-external-link-alt"></i
+      ></a>
+      <a target="_blank" href="practice.html"
+        >No portal login yet? Try a practice docket
+        <i class="fas fa-external-link-alt"></i
+      ></a>
+    </nav>
+
+    <div v-if="news.length" id="introText">
+      <p v-for="item in news">
+        <template v-for="part in item"
+          ><a v-if="part.href" :href="part.href" target="_blank">{{ part.text }}</a
+          ><template v-else>{{ part.text }}</template></template
+        >
+      </p>
     </div>
-    <a href="https://www.civictechnologists.org/" target="_blank">
-      <div class="act-image-wrap">
-        <img src="../images/ACT_logo_color.png" alt="" class="act-image" />
+
+    <footer class="partners">
+      <div class="partners__logos">
+        <span class="plate"
+          ><img
+            id="code4btv"
+            src="/images/code4BTV-logo-300-300.png"
+            alt="Code for BTV"
+        /></span>
+        <span class="plate"
+          ><img
+            id="legal-aid"
+            src="/images/VLA_logo-200-97px.png"
+            alt="Vermont Legal Aid"
+        /></span>
+        <a
+          class="plate"
+          href="https://www.civictechnologists.org/"
+          target="_blank"
+          ><img
+            src="../images/ACT_logo_color.png"
+            alt="Alliance of Civic Technologists"
+            class="act-image"
+        /></a>
       </div>
-    </a>
-    <p class="popup-edition-sub">Code for BTV is supported in part by ACT.</p>
+      <p class="partners__donate">
+        <a href="https://www.paypal.com/paypalme/c4btv" target="_blank"
+          ><i class="fas fa-hand-holding-usd"></i> Donate to Code for BTV!</a
+        >
+        <a href="https://opencollective.com/act-fund" target="_blank"
+          ><i class="fas fa-hand-holding-usd"></i> Donate to the Alliance of
+          Civic Technologists!</a
+        >
+      </p>
+      <p class="partners__note">Code for BTV is supported in part by ACT.</p>
+    </footer>
   </div>
   <div class="active-state" v-else>
     <div class="popTop">
@@ -453,9 +483,8 @@ export default {
                 <div class="card-header__description btn btn-link btn-sm">
                   <p v-if="count.docketNum">
                     <b>
-                      <a v-bind:href="count.url" target="_blank">
-                        {{ count.docketNum }}
-                        {{ toCountyCode(count.county) }}</a
+                      <a :href="docketLink(count.url)" target="_blank">
+                        {{ caseNumber(count) }}</a
                       ></b
                     >
                   </p>
@@ -463,48 +492,25 @@ export default {
                     <b>{{ count.description }}</b>
                   </p>
                 </div>
-                <p
-                  class="card-header__disposition-date"
-                  v-if="count.dispositionDate"
-                >
-                  Est. Disposition:
-                  {{ dateFormatSimple(count.dispositionDate) }} ({{
-                    sinceNow(count.dispositionDate)
-                  }}
-                  ago)
-                </p>
               </div>
               <div class="card-header__select">
-                <select
+                <filing-type-select
                   v-model="count.filingType"
-                  class="form-control form-control-sm petitionSelect selectpicker"
-                >
-                  <option value="X">No Filing</option>
-                  <option value="ExC">Expunge Conviction</option>
-                  <option value="ExNC">Expunge Non-Conviction</option>
-                  <option value="ExNCrim">Expunge Non-Criminal</option>
-                  <option value="SC">Seal Conviction Under 25</option>
-                  <option value="SCAdult">Seal Conviction Adult</option>
-                  <option value="SDui">Seal DUI</option>
-                  <option value="NegOp">Seal Neg Op</option>
-                  <option value="StipExC">(Stip) Expunge Conviction</option>
-                  <option value="StipExNC">
-                    (Stip) Expunge Non-Conviction
-                  </option>
-                  <option value="StipExNCrim">
-                    (Stip) Expunge Non-Criminal
-                  </option>
-                  <option value="StipSC">
-                    (Stip) Seal Conviction Under 25
-                  </option>
-                  <option value="StipSCAdult">
-                    (Stip) Seal Conviction Adult
-                  </option>
-                  <option value="StipSDui">(Stip) Seal DUI</option>
-                  <option value="StipNegOp">(Stip) Seal Neg Op</option>
-                </select>
+                  :allow-prior-law="settings.allowPriorLaw"
+                  class="form-control-sm"
+                ></filing-type-select>
               </div>
             </div>
+            <p
+              class="card-header__disposition-date"
+              v-if="count.dispositionDate"
+            >
+              Est. Disposition:
+              {{ dateFormatSimple(count.dispositionDate) }} ({{
+                sinceNow(count.dispositionDate)
+              }}
+              ago)
+            </p>
             <div class="card-header__bottom-row">
               <pills-row
                 v-bind:count="count"
@@ -520,10 +526,7 @@ export default {
 
             <p v-if="count.titleNum || count.sectionNum">
               Statute:&nbsp;{{ count.titleNum }} V.S.A.
-              <span
-                v-html="'&nbsp;&sect; ' + count.sectionNum"
-                v-if="count.sectionNum"
-              ></span
+              <span v-if="count.sectionNum">&nbsp;&sect; {{ count.sectionNum }}</span
               >&nbsp;({{ count.offenseClass }})
             </p>
             <p>
@@ -533,9 +536,10 @@ export default {
             <div class="row text-left">
               <div class="col-4">
                 Offense Date:<br />
-                <span v-if="!count.allegedOffenseDate">&nbsp;Not Entered</span>
-                <span v-else-if="saved.defDOB.length === 0"
-                >{{ dateFormatSimple(count.allegedOffenseDate) }}</span>
+                <span v-if="!count.allegedOffenseDate">Not Entered</span>
+                <span v-else-if="saved.defDOB.length === 0">{{
+                  dateFormatSimple(count.allegedOffenseDate)
+                }}</span>
                 <span v-else
                   >{{ dateFormatSimple(count.allegedOffenseDate) }} ({{
                     stringAgeInYearsAtDate(
@@ -547,9 +551,10 @@ export default {
               </div>
               <div class="col-4">
                 Arrest/Citation Date:<br />
-                <span v-if="!count.arrestCitationDate">&nbsp;Not Entered</span>
-                <span v-else-if="saved.defDOB.length === 0"
-                >{{ dateFormatSimple(count.arrestCitationDate) }}</span>
+                <span v-if="!count.arrestCitationDate">Not Entered</span>
+                <span v-else-if="saved.defDOB.length === 0">{{
+                  dateFormatSimple(count.arrestCitationDate)
+                }}</span>
                 <span v-else
                   >{{ dateFormatSimple(count.arrestCitationDate) }} ({{
                     stringAgeInYearsAtDate(
@@ -561,9 +566,10 @@ export default {
               </div>
               <div class="col-4">
                 Disposition Date:<br />
-                <span v-if="!count.dispositionDate">&nbsp;Pending</span>
-                <span v-else-if="saved.defDOB.length === 0"
-                >{{ dateFormatSimple(count.dispositionDate) }}</span>
+                <span v-if="!count.dispositionDate">Pending</span>
+                <span v-else-if="saved.defDOB.length === 0">{{
+                  dateFormatSimple(count.dispositionDate)
+                }}</span>
                 <span v-else
                   >{{ dateFormatSimple(count.dispositionDate) }} ({{
                     stringAgeInYearsAtDate(count.dispositionDate, saved.defDOB)
@@ -571,6 +577,16 @@ export default {
                 >
               </div>
             </div>
+            <label class="sentence-completed">
+              Sentence completed:
+              <input
+                class="form-control form-control-sm"
+                type="date"
+                v-model="count.sentenceCompletedDate"
+                :max="maxDate"
+              />
+              <span>{{ ageAtCompletion(count) }}</span>
+            </label>
           </div>
         </div>
       </div>

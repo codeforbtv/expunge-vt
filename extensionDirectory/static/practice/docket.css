@@ -1,0 +1,232 @@
+/*
+ * The practice dockets, drawn to look like the court portal's docket page. The class names are
+ * the portal's own. The bar across the top is ours, in ExpungeVT's colors.
+ */
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 110px;
+}
+body {
+  display: grid;
+  grid-template: 'bar bar' auto 'menu top' auto 'menu docket' 1fr / 260px 1fr;
+  min-height: 100vh;
+  margin: 0;
+  color: #212121;
+  background: #e0e0e0;
+  font: 14px/17px Calibri, Tahoma, Helvetica, sans-serif;
+}
+md-card,
+md-content,
+md-toolbar,
+md-card-content,
+ng-include,
+roa-charge-data-column {
+  display: block;
+}
+
+.practice-bar {
+  grid-area: bar;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 8px 16px;
+  color: #fff1dc;
+  background: #1f2a37;
+  border-bottom: 3px solid #ff6b3d;
+  font: 15px/1.4 system-ui, sans-serif;
+}
+.practice-bar img {
+  height: 40px;
+}
+.practice-bar p {
+  flex: 1;
+  margin: 0;
+}
+.practice-bar a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.practice-bar a:hover {
+  color: #ff6b3d;
+}
+
+.roa-menu {
+  grid-area: menu;
+  padding-top: 16px;
+  background: #40528f;
+}
+.roa-menu a {
+  display: block;
+  padding: 10px 16px 9px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.roa-menu a:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.roa-top-bar {
+  grid-area: top;
+  padding: 12px 28px;
+  background: #e0e0e0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.roa-top-bar span {
+  margin-left: 16px;
+}
+#roa-content {
+  grid-area: docket;
+  min-width: 0;
+  padding: 8px;
+}
+
+md-card {
+  margin-bottom: 8px;
+  border: 1px solid #bebebe;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.roa-section-header h1 {
+  margin: 0;
+  padding: 0 26px;
+  color: #fff;
+  background: #40528f;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 40px;
+}
+.roa-section-content {
+  padding: 16px 20px 20px;
+}
+.roa-section-content p {
+  margin: 0;
+}
+.roa-text-bold,
+#roa-header {
+  font-weight: 700;
+}
+.roa-indent {
+  margin-left: 20px;
+}
+.roa-indent-2 {
+  margin-left: 40px;
+}
+.roa-section-content .roa-indent-3 {
+  margin-left: 60px;
+}
+.roa-note {
+  font-style: italic;
+}
+.roa-label + .roa-value {
+  margin-left: 8px;
+}
+/* The portal shows these on phones instead of the table's own columns */
+.hide-gt-sm {
+  display: none;
+}
+
+#roa-header {
+  text-align: center;
+}
+#roa-header .roa-header-title {
+  margin: 20px 0;
+  font-size: 20px;
+}
+#roa-header span:last-child {
+  white-space: pre;
+}
+.roa-caption {
+  display: grid;
+  grid-template-columns: 1fr 60px 1fr;
+  margin-top: 36px;
+}
+.roa-caption .roa-value,
+.roa-case-status .roa-value {
+  font-weight: 700;
+}
+
+table {
+  border-collapse: collapse;
+}
+th {
+  text-align: left;
+}
+th,
+td {
+  padding: 4px 14px 4px 0;
+  vertical-align: top;
+}
+.roa-table {
+  width: 100%;
+  max-width: 900px;
+}
+.roa-case-status {
+  margin-top: 16px;
+}
+.roa-party-row > td {
+  padding: 4px 24px 12px 0;
+}
+.roa-party-row table td {
+  padding: 0 0 4px;
+}
+
+.roa-event-row {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  margin-bottom: 12px;
+}
+/* Something attached to the entry. The portal shows a PDF icon. */
+.roa-pdf {
+  display: inline-block;
+  margin-bottom: 3px;
+  padding: 0 5px;
+  border: 1px solid #b71c1c;
+  border-radius: 2px;
+  color: #b71c1c;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.roa-pdf:hover {
+  color: #fff;
+  background: #b71c1c;
+}
+.roa-finance-row {
+  display: grid;
+  grid-template-columns: 260px 100px;
+  padding: 3px 0;
+}
+.roa-text-right {
+  text-align: right;
+}
+
+/* The docket sheet from the court's old computer system */
+.old-sheet {
+  display: block;
+}
+.old-sheet main {
+  max-width: 760px;
+  margin: 24px auto;
+  padding: 56px 64px 80px;
+  background: #fff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  font: 14px/1.5 'Courier New', Courier, monospace;
+}
+.old-sheet h1 {
+  margin: 0 0 28px;
+  font-size: 16px;
+  text-align: center;
+}
+.old-sheet table {
+  margin-top: 28px;
+}
+.old-sheet td {
+  padding: 5px 24px 5px 0;
+}

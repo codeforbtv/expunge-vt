@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import logo from './static/images/logo.svg';
 
 function saveAllCountsToHtml(savedData) {
   
@@ -7,11 +8,8 @@ function saveAllCountsToHtml(savedData) {
     return null;
   }
   let allData = JSON.parse(savedData)
-  let defName = allData.saved.defName.split(" ")
-  let defInitials = ""
-  defName.forEach((n) => {
-    defInitials += n[0]
-  })
+  // Only letters, because these go into a file name and a web page
+  let defInitials = (allData.saved.defName.match(/(?<!\S)\p{L}/gu) || []).join('');
 
   let now = dayjs().format('YYYY-MM-DD');
   let obfuscatedSavedData = Base64.encode(savedData);
@@ -19,22 +17,21 @@ function saveAllCountsToHtml(savedData) {
   let htmlString = `
   <html>
     <head>
+      <meta charset="utf-8">
       <title>ExpungeVT Case Record</title>
     </head>
     <body>
       <div class="container">
-        <img src="https://avatars.githubusercontent.com/u/3893216?s=200&v=4"/>
+        <img src="${logo.replaceAll('"', '%22')}" alt="">
         <h1><u>ExpungeVT Case File:</u> <span class="file-name">${fileName}</span></h1>
         <div class="instruct-box">
           <h2>Follow these steps to load your case file:</h2>
           <ol>
-          <li>If you do not have the expungeVT chrome extension, <a target="_blank" href="https://chrome.google.com/webstore/detail/expungevt/kkooclhchngcejjphmbafbkkpnaimadn?hl=en&authuser=0">download it here</a> using a chrome browser.</li>
+          <li>If you do not have the expungeVT chrome extension, <a target="_blank" href="https://chromewebstore.google.com/detail/expungevt/bndjmgbfmpnnhbnogclggdbnmfijfnho">download it here</a> using a chrome browser.</li>
           <li>Click the extension icon, and then click "Clear All"</li>
           <li>Click the extension icon again, and while viewing this page, click "Load Case File"</li>
           </ol>
-          <div class="i-wrapper">
-              <i class="far fa-save"></i>
-          </div>
+          <p>This file holds your client's information, and it has no password. Store it the way you store the rest of the client's file.</p>
         </div>
         <p id="roa-content" class="case-data">${obfuscatedSavedData}</p>
       </div>
@@ -47,16 +44,6 @@ function saveAllCountsToHtml(savedData) {
         margin: auto;
         word-wrap: break-word;
         border-bottom: solid 2px #004085;
-      }
-
-      .i-wrapper {
-        width: 100%;
-        text-align: center;
-      }
-
-      i {
-        font-size: 100px;
-        margin: auto;
       }
 
       .case-data {

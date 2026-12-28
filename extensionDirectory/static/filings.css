@@ -29,6 +29,9 @@ a.btn {
   max-width: 50%;
   margin: auto;
 }
+.no-filings .btn {
+  margin-top: 0.75rem;
+}
 
 .disclaimer {
   display: flex;
@@ -43,12 +46,11 @@ a.btn {
   max-width: 65rem;
   width: 70%;
   min-width: 50rem;
-  height: 100%;
-  margin-left: 17rem;
+  margin-left: 19rem;
   margin-right: auto;
   margin-top: 2rem;
-  position: relative;
-  padding: 1.5rem;
+  padding: 1rem 1.5rem;
+  border-radius: 4px;
   background-color: #eee;
 }
 
@@ -75,7 +77,7 @@ a.btn {
   padding: 0.6rem 0.8rem;
 }
 .header-bar-wrapper {
-  height: 50px;
+  height: 60px;
   position: relative;
 }
 .header-bar h1 {
@@ -92,8 +94,10 @@ a.btn {
   align-items: center;
 }
 .header-bar__controls label {
-  margin: 0;
-  margin-left: 0.75rem;
+  margin: 0 0.75rem;
+}
+.header-bar__controls label input {
+  margin-right: 0.25rem;
 }
 .header-bar__controls button {
   margin-left: 0.5rem;
@@ -134,8 +138,8 @@ a.btn {
 }
 .filing-nav__child-link.petition-type__NoA,
 .filing-nav__child-link.petition-type__NoA a {
-  color: white;
-  background-color: #66b0ff;
+  color: #004a99;
+  background-color: #dcecff;
 }
 .filing-nav__child-link {
   font-weight: normal;
@@ -249,13 +253,10 @@ p.document-meta-data__body {
 
 .docket-number__label {
   font-weight: 600;
-  opacity: 0;
-}
-.docket-number__numbers:nth-of-type(2) .docket-number__label {
-  opacity: 1;
 }
 .docket-caption {
   display: flex;
+  padding: 0.1em 0.4em;
   border: 2px solid black;
 }
 .docket-caption__names {
@@ -299,7 +300,8 @@ p.document-meta-data__body {
   margin-bottom: 1.5rem;
 }
 
-.filing-body p {
+.filing-body p,
+.filing-body > .indent {
   line-height: 1.3;
   margin-bottom: 0.5em;
 }
@@ -314,14 +316,17 @@ p.document-meta-data__body {
 }
 
 .generic-logo {
-  width: 8.5%;
-  height: 8.5%;
+  width: 30%;
+  height: auto;
+  align-self: flex-start;
   margin-right: 35px;
 }
 
+/* A square logo prints about an inch high. A wide one gets more room, so its lettering can be read. */
 .custom-logo {
-  width: 15%;
-  height: 15%;
+  max-width: 30%;
+  max-height: 1.05in;
+  align-self: flex-start;
   margin-right: 35px;
 }
 
@@ -343,33 +348,155 @@ p.document-meta-data__body {
   width: 30%;
 }
 
-.count-table__header {
-  border-top: 1px solid #999;
-  border-bottom: 1px solid #999;
+/* Petitions, laid out like the court's forms */
+
+.court-form {
+  line-height: 1.3;
 }
-.count-table {
+.filing-body.court-form li {
+  list-style-position: outside;
+  text-indent: 0;
+}
+.court-form__questions {
+  padding-left: 1.5em;
+}
+.court-form__questions > li {
+  margin-bottom: 0.9em;
+}
+.court-form ol[type='a'] {
+  padding-left: 2.6em;
+}
+.court-form ol[type='a'] > li {
+  margin-bottom: 0.25em;
+}
+.court-form__questions p {
+  margin-bottom: 0.25em;
+}
+.court-form__answers {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.75em;
+}
+.court-form__choices {
+  padding-left: 1.3em;
+}
+/* An on-screen option between two questions. It must not use up a question number. */
+.court-form__option {
+  list-style: none;
+  counter-increment: list-item 0;
+  padding: 0.35rem 0.75rem;
+  border-left: 5px solid #e0a800;
+  background: #fff8e1;
+  font: 0.95rem sans-serif;
+}
+.court-form__option label {
+  margin: 0;
+}
+.court-form__option input {
+  margin-right: 0.25rem;
+}
+.court-form__name {
+  margin-top: 0.5em;
+}
+.court-form__copy {
+  margin-top: 1em;
+}
+.filing-closing__date-box.court-form__date {
+  margin-left: 0;
+  margin-right: 35px;
+}
+
+.check-box {
+  cursor: pointer;
+}
+.check-box--fixed {
+  cursor: default;
+}
+.check-box__mark {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.45em;
+  border: 1.5px solid #000;
+  font: bold 0.75em/1 Arial, Helvetica, sans-serif;
+  text-align: center;
+  vertical-align: 0.05em;
+}
+
+.check-box + .count-dates {
+  margin-left: 0.35em;
+}
+.court-form__yes-no {
+  white-space: nowrap;
+}
+.court-form__yes-no .check-box + .check-box {
+  margin-left: 1em;
+}
+
+.blank-line {
+  display: inline-block;
+  min-width: 9em;
+  border-bottom: 1px solid #000;
+}
+.blank-line--long {
+  min-width: 18em;
+}
+.write-in textarea {
   width: 100%;
-  margin-bottom: 1.5rem;
 }
-.count-table input {
+.write-in__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.write-in__line {
+  height: 1.7em;
+  border-bottom: 1px solid #000;
+}
+
+.form-table {
   width: 100%;
+  margin: 0.4em 0;
 }
-.count-table th,
-.count-table td {
-  padding: 3px;
-  vertical-align: middle;
+.form-table th,
+.form-table td {
+  padding: 0.15em 0.4em;
+  border: 1px solid #000;
+  overflow-wrap: anywhere;
+}
+.form-table th {
   text-align: center;
 }
-.count-table td {
-  margin-top: 4px;
+.form-table .form-table__number {
+  width: 2em;
 }
-.count-table td:first-of-type {
-  width: 33%;
+.form-table .form-table__short {
+  width: 19%;
+  text-align: center;
 }
-.count-table__body .count-item {
-  border-top: 1px solid #999;
-  line-height: 1.2em;
+.form-table__blank td {
+  height: 1.8em;
 }
+
+/* Notes for the attorney above a petition. Never printed. */
+.filing-notes {
+  margin: -4.5rem -4rem 2rem;
+  padding: 0.75rem 1rem;
+  border-left: 5px solid #e0a800;
+  background: #fff8e1;
+  font-family: sans-serif;
+}
+.filing-notes ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+.filing-notes li,
+.filing-notes p.filing-notes__title {
+  font-size: 0.95rem;
+}
+.filing-notes p.filing-notes__title {
+  font-weight: bold;
+}
+
 .filing-closing {
   margin-top: 1.5rem;
 }
@@ -432,7 +559,7 @@ p.filing-dated-city {
   width: 360px;
 }
 .fill-in.quarter-width {
-  width: 180px;
+  width: 145px;
 }
 .fill-in.word-width {
   width: 100px;
@@ -570,20 +697,23 @@ p.filing-dated-city {
 }
 
 @media print {
+  /* Bootstrap loads after this file and asks for A3 paper and a wide page, hence !important */
   @page {
-    size: letter portrait;
-    margin: 1in 0.25in 0.75in 0.25in;
+    size: letter portrait !important;
+    margin: 0.75in 0.5in 0.5in;
+  }
+  html body {
+    min-width: 0 !important;
   }
   body {
     line-height: 1.3;
     color: #000;
-    width: 8.5in;
   }
   .no-print {
     display: none !important;
   }
   .page {
-    page-break-after: always;
+    page-break-before: always;
     position: relative;
     overflow: visible;
     background: #fff;
@@ -591,43 +721,30 @@ p.filing-dated-city {
     padding-left: 0.25in;
     padding-right: 0.25in;
   }
-  .page:last-child {
-    page-break-after: avoid !important; 
-  }
-  .count-table + p {
-    padding-top: 0.5rem;
-  }
-  .spacer-page {
-    height: 0;
-    margin-bottom: -0.25in;
+  .extra-documents-top .page:first-child,
+  .all-filings section:first-child .page:first-child {
+    page-break-before: avoid;
   }
 
   .all-filings {
-    width: 100vw;
+    width: 100%;
     border-left: 0.01in solid #000;
     border-right: 0.01in solid #000;
   }
   .extra-pages {
-    box-sizing: border-box;
     width: 100%;
-    margin-left: 0.75in;
-    margin-right: 0.75in;
   }
 
-  .footer-space__vertical-spacer {
-    min-height: 50px;
+  /* Repeats at the bottom of every page so the text stops above the footer */
+  .footer-space td {
+    height: 0.45in;
   }
+  /* Keep this inside the page: anything past the bottom edge covers the top of the next page */
   .footer {
     position: fixed;
     bottom: 0;
     text-align: center;
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    border-bottom: 0.2in solid #fff;
-    margin-bottom: -0.1in;
-    height: 100px;
   }
   .footer__company {
     margin: 0;
@@ -637,28 +754,47 @@ p.filing-dated-city {
     margin: 0;
   }
 
-  .count-table {
-    page-break-inside: auto;
+  .form-table tr,
+  .summary-table tr,
+  .court-form__answers,
+  .court-form__consent {
+    page-break-inside: avoid;
   }
-  .count-table tr {
-    page-break-inside: auto;
-    page-break-after: auto;
+  /* Keep blank lines, and the first rows of a table, with their question */
+  .court-form__questions > li:has(.write-in__line),
+  .court-form__heading {
+    page-break-inside: avoid;
+  }
+  .court-form__heading {
+    page-break-after: avoid;
+  }
+  .summary-table__heading {
+    page-break-after: avoid;
   }
   .filing-closing {
     page-break-inside: avoid;
     page-break-after: auto;
   }
+  /* A margin after the last line can spill onto a page of its own */
+  .court-form__copy,
+  .stipulated-closing p:last-child,
+  .all-filings > tbody > tr > td,
+  .extra-pages > tbody > tr > td {
+    margin-bottom: 0 !important;
+    padding-bottom: 0;
+  }
   .filing-body__response {
     page-break-inside: auto;
   }
   .filing-closing__signature-box,
-  .filing-closing__date-box {
+  .filing-closing__date-box,
+  .filing-closing__date-area-prose {
     margin-top: 0.5in;
   }
 
   /* Font Size Adjustments */
   body {
-    font-size: 19pt;
+    font-size: 12pt;
   }
   .page,
   p,
@@ -666,26 +802,24 @@ p.filing-dated-city {
   .page .header__title,
   td,
   th {
-    font-size: 19pt;
+    font-size: 12pt;
   }
   .page p,
   .page h1 {
-    font-size: 19pt;
+    font-size: 12pt;
   }
-  .footer {
-    font-size: 14pt;
-    line-height: 1.2em;
+  .footer p {
+    font-size: 9pt;
+    line-height: 1.3;
     font-family: 'Times New Roman', Times, serif;
   }
-  
+
   .extra-pages:not(table:only-of-type) {
     page-break-after: always;
   }
-  
-  table:only-of-type .page:last-child,
-  .all-filings section:last-child .page:nth-last-child(2) {
-    page-break-after: avoid !important;
-    height: 99vh;
+  /* The rules down the sides stop where the last document does, so stretch it to fill the page */
+  .all-filings section:last-child .page:last-child {
+    min-height: calc(100vh - 0.6in);
   }
 }
 
@@ -704,49 +838,55 @@ p.filing-dated-city {
 }
 
 /*manage-counts page*/
+#manage-counts {
+  background: #eef3f8;
+}
 .edit-count {
-  border: 1px solid #ddd;
-  background: #afcef0;
-  padding: 30px;
-  border-radius: 5px;
-  position: relative;
+  max-width: 62rem;
+  margin: 1.5rem auto;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid #cfd8e1;
+  border-left: 5px solid #66b0ff;
+  border-radius: 4px;
+  background: #fff;
 }
 .edit-count__title {
-  max-width: 60%;
+  font-size: 1.35rem;
   overflow-wrap: break-word;
+}
+.edit-count label {
+  margin-right: 1rem;
+  font-size: 0.9rem;
+}
+.edit-count label textarea {
+  width: 22rem;
+}
+.edit-count .edit-count__wide {
+  width: 70%;
+}
+.edit-count .edit-count__check {
+  font-size: 1rem;
+}
+.edit-count .alert {
+  margin-bottom: 0.5rem;
 }
 
 /* MODAL SETTINGS */
-.modal-body {
+.settings label {
+  display: block;
+  font-weight: bold;
+}
+.settings__field {
+  margin-bottom: 1rem;
+}
+.settings .settings__check {
   display: flex;
-  flex-direction: column;
-  width: 100%;
+  align-items: center;
 }
-.modal-body textarea,
-.modal-body input,
-.modal-body .card-header__select {
-  width: 100%;
-}
-
-.modal-title {
-  font-weight: bolder;
-}
-.roleSelect {
-  width: 100%;
-  color: #222;
-}
-.modal-vla-check {
-  display: flex;
-  flex-direction: row;
-}
-.modal-vla-title {
-  width: 100%;
-}
-.modal-vla-check input {
-  width: 20%;
+.settings__check input {
   width: 1.2em;
   height: 1.2em;
-  margin-left: 20px;
+  margin-right: 0.5em;
 }
 
 .fee-label {
@@ -767,32 +907,33 @@ p.filing-dated-city {
   margin: 3px;
 }
 .disable-box {
-  /* all: unset; */
-  background-color: #656a70 !important;
+  opacity: 0.45;
+}
+.page .disable-box input {
+  background-color: #fff;
 }
 
 .fee-check-box {
   display: flex;
   flex-direction: column;
   width: 300px;
-  border: 1px solid black;
-  padding: 5px;
+  margin: 0.5rem 0;
+  border-radius: 4px;
+  padding: 0.5rem;
+  background: #fff8e1;
+  font: 1rem sans-serif;
 }
 
 .fee-check-box span {
   margin: 5px 15px 5px 10px;
 }
-.consolidate-options label {
-  display: flex;
-  flex-direction: column;
-  width: 75px;
-  text-align: center;
-  font-weight: bold;
+.prior-law-option {
+  border-top: 1px solid #dee2e6;
+  padding-top: 1rem;
 }
-.consolidate-options {
-  display: flex;
-  flex-direction: row;
-  margin: 10px 0 0 0;
+.prior-law-option p {
+  margin: 0;
+  font-size: 0.875rem;
 }
 
 .form-check {

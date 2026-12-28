@@ -7,11 +7,12 @@ esbuild.build({
     entryPoints: ['background.js', 'store.mjs', 'index.js', 'manage-counts.js', 'payload.js', 'filings.js', 'saveFile.js'],
     bundle: true,
     outdir: 'build/',
+    external: ['/fonts/*'], // served from static/fonts/
     plugins: [vuePlugin(),
     {
         name: "postbuild",
         setup(build) {
-            build.onEnd((result) => {
+            build.onEnd(async (result) => {
                 const staticDir = './static';
                 const packageJson = './package.json';
                 const buildDir = './build/';
@@ -20,7 +21,10 @@ esbuild.build({
                     force: true,
                     recursive: true
                 });
+                const { writePracticePages } = await import('./practice/pages.mjs');
+                writePracticePages(buildDir);
                 copyFileSync(packageJson, buildDir + packageJson);
+                copyFileSync('./package-lock.json', buildDir + 'package-lock.json'); // so the versions we tested are the ones that ship
                 exec(productionBuild,
                     {
                         cwd: buildDir

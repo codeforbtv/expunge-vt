@@ -1,6 +1,6 @@
 {
   "name": "expungevt",
-  "version": "5.1.3",
+  "version": "6.0.0",
   "description": "",
   "main": "background.js",
   "dependencies": {
@@ -10,7 +10,6 @@
     "dayjs": "^1.11.9",
     "gumshoejs": "^5.1.2",
     "jquery": "^3.6.0",
-    "object-hash": "^3.0.0",
     "pinia": "^2.1.7",
     "popper.js": "^1.16.1",
     "smooth-scroll": "^16.1.3",
@@ -29,8 +28,13 @@
   "scripts": {
     "pretty-up": "npx prettier --write \"./**/*.{js,html,css}\"",
     "pretty-check": "npx prettier --check \"./**/*.{js,html,css}\"",
-    "test": "node ./node_modules/mocha/bin/mocha.js --require mocha-fixtures.mjs --config .mocharc.js **/*.spec.mjs",
+    "test": "node ./node_modules/mocha/bin/mocha.js --require mocha-fixtures.mjs --config .mocharc.js --parallel \"test/**/*.spec.mjs\"",
+    "check-dockets": "node test/check-dockets.mjs",
+    "test:unit": "node ./node_modules/mocha/bin/mocha.js --config .mocharc.js \"test/unit/*.spec.mjs\"",
     "build": "node build.js",
+    "zip": "node make-zip.mjs",
+    "make-logos": "node make-logos.mjs",
+    "make-sample": "node practice/pages.mjs",
     "build:watch": "echo 'TODO: Setup watch building'"
   },
   "keywords": [],

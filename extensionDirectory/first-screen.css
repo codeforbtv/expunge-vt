@@ -1,0 +1,363 @@
+/*
+ * The popup's first screen, shown until there are counts to work on. Its colors are the logo's:
+ * --sun is for the sun and what it lights up, --paper for lettering and plates, both on --steel.
+ */
+@font-face {
+  font-family: 'Alfa Slab One';
+  src: url('/fonts/AlfaSlabOne.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Black Ops One';
+  src: url('/fonts/BlackOpsOne.woff2') format('woff2');
+}
+
+.first-screen {
+  --sun: #ff6b3d;
+  --steel: #1f2a37;
+  --paper: #fff1dc;
+  --faint: rgba(255, 241, 220, 0.45);
+  color: var(--paper);
+  background: var(--steel);
+  font-size: 13px;
+  line-height: 1.35;
+  overflow: hidden;
+}
+/* The popup's gray frame is for the white screens */
+body:has(.first-screen)::before {
+  display: none;
+}
+.first-screen a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.first-screen a:hover,
+.first-screen a i {
+  color: var(--sun);
+}
+.first-screen :is(a, button, input):focus-visible,
+.terms__input:focus-visible + .checkmark {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+}
+
+/* ---- The sun comes up ---- */
+
+.dawn {
+  position: relative;
+  padding-top: 8px;
+  text-align: center;
+}
+/* Beams of light, spreading from where the sun meets the horizon */
+.dawn::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 158px; /* down to the horizon */
+  background: repeating-conic-gradient(
+    from -5deg at 50% 100%,
+    var(--sun) 0 10deg,
+    transparent 0 20deg
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 100%,
+    #000 25%,
+    transparent 95%
+  );
+  opacity: 0.17;
+  animation: beams 1.6s 0.5s ease-out backwards;
+}
+.dawn__picture {
+  position: relative;
+  display: block;
+  width: 189px;
+  height: 150px;
+  margin: 0 auto;
+  overflow: hidden; /* below the horizon, the sun is out of sight */
+}
+.dawn__sun {
+  animation: sunrise 1.5s 0.15s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+}
+.dawn__edge {
+  animation: appear 0.9s 0.7s ease-out backwards;
+}
+/* The horizon, then the sun on the water */
+.dawn__horizon {
+  height: 17px;
+  background: linear-gradient(var(--sun) 0 0) center 0 / 100% 3px,
+    linear-gradient(var(--sun) 0 0) center 8px / 150px 3px,
+    linear-gradient(var(--sun) 0 0) center 14px / 70px 2px;
+  background-repeat: no-repeat;
+}
+.dawn__title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0 0;
+  font: 400 46px/1 'Alfa Slab One', Rockwell, serif;
+}
+/* A steel plate, bolted on a little crooked */
+.dawn__numeral {
+  padding: 5px 17px 3px;
+  border-radius: 3px;
+  color: var(--steel);
+  background: var(--bolts), var(--sun);
+  --bolts: radial-gradient(circle, var(--steel) 2.2px, transparent 2.8px) 0 0 /
+      14px 14px no-repeat,
+    radial-gradient(circle, var(--steel) 2.2px, transparent 2.8px) 100% 0 / 14px
+      14px no-repeat,
+    radial-gradient(circle, var(--steel) 2.2px, transparent 2.8px) 0 100% / 14px
+      14px no-repeat,
+    radial-gradient(circle, var(--steel) 2.2px, transparent 2.8px) 100% 100% /
+      14px 14px no-repeat;
+  font: 400 54px/1 'Black Ops One', 'Alfa Slab One', sans-serif;
+  transform: rotate(7deg);
+  animation: bolt-on 0.35s 1s cubic-bezier(0.3, 0, 0.3, 1.5) backwards;
+}
+.dawn__tagline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 390px;
+  margin: 3px auto 0;
+  font: 400 15px/1.2 'Black Ops One', sans-serif;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+}
+.dawn__tagline::before,
+.dawn__tagline::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: currentColor;
+}
+.dawn__version {
+  margin: 3px 0 0;
+  font-size: 11px;
+}
+
+@keyframes sunrise {
+  from {
+    transform: translateY(240px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes beams {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+    transform-origin: bottom;
+  }
+}
+@keyframes bolt-on {
+  from {
+    opacity: 0;
+    transform: rotate(-9deg) scale(2.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .first-screen * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .dawn::before {
+    animation: none;
+  }
+}
+
+/* ---- What to do ---- */
+
+.first-screen__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.8fr;
+  gap: 10px;
+  margin: 10px 20px 0;
+}
+/* A riveted plate. The buttons are blank until the terms are accepted. */
+.plate {
+  --rivet: radial-gradient(circle, var(--steel) 1.6px, transparent 2.1px);
+  border-radius: 4px;
+  background: var(--rivet) 0 0 / 12px 12px no-repeat,
+    var(--rivet) 100% 0 / 12px 12px no-repeat,
+    var(--rivet) 0 100% / 12px 12px no-repeat,
+    var(--rivet) 100% 100% / 12px 12px no-repeat, var(--paper);
+}
+button.plate {
+  padding: 9px 6px 8px;
+  border: 2px solid var(--paper);
+  color: var(--steel);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.plate i {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 17px;
+}
+button.plate:hover:enabled {
+  border-color: var(--sun);
+  background-color: var(--sun);
+  box-shadow: 0 0 20px rgba(255, 107, 61, 0.45);
+}
+button.plate:active:enabled {
+  transform: translateY(1px);
+}
+button.plate:disabled {
+  --rivet: radial-gradient(circle, var(--faint) 1.6px, transparent 2.1px);
+  border-color: var(--faint);
+  color: rgba(255, 241, 220, 0.65);
+  background-color: transparent;
+  cursor: not-allowed;
+}
+
+.terms {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 20px 0;
+  cursor: pointer;
+}
+.terms__input {
+  position: absolute;
+  opacity: 0;
+}
+.checkmark {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--sun);
+  border-radius: 4px;
+}
+/* Nothing works until this is checked, so it asks for attention */
+.terms__input:not(:checked) + .checkmark {
+  animation: glow 1.4s 1.6s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  to {
+    box-shadow: 0 0 0 4px rgba(255, 107, 61, 0.4);
+  }
+}
+.terms__input:checked + .checkmark {
+  background: var(--sun);
+}
+.terms__input:checked + .checkmark::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  width: 7px;
+  height: 12px;
+  border: solid var(--steel);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+.first-screen__links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px 20px 0;
+}
+.first-screen__links a {
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--faint);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+.first-screen__links a:hover {
+  border-color: var(--sun);
+}
+
+/* News that every installed copy reads from the expungeVT-admin repository */
+#introText {
+  margin: 8px 16px 0;
+  font-size: 11px;
+  text-align: center;
+  text-wrap: balance;
+}
+#introText p {
+  margin: 0;
+}
+#introText p + p {
+  font-weight: 700;
+}
+
+/* ---- Who makes this ---- */
+
+.partners {
+  margin-top: 9px;
+  padding: 0 20px 9px;
+  font-size: 11px;
+  text-align: center;
+}
+.partners::before {
+  content: '';
+  display: block;
+  height: 2px;
+  margin-bottom: 8px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--sun) 25% 75%,
+    transparent
+  );
+}
+.partners__logos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.partners .plate {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  isolation: isolate;
+}
+.partners img {
+  mix-blend-mode: multiply; /* their white backgrounds take the plate's color */
+}
+#code4btv {
+  height: 34px;
+}
+#legal-aid {
+  height: 32px;
+}
+.act-image {
+  height: 24px;
+}
+.partners__donate {
+  display: flex;
+  justify-content: space-between;
+}
+.partners p {
+  margin: 3px 0 0;
+}
+.partners a {
+  font-weight: 700;
+  text-decoration: none;
+}
+.partners a:hover {
+  text-decoration: underline;
+}
+.partners .partners__note {
+  margin: 0;
+  font-size: 10px;
+  font-style: italic;
+}

@@ -28,8 +28,8 @@ export default {
       <span class="email-test" v-if="settings.emailConsent"
         ><br /><br />By signing this notice of appearance below, I hereby agree
         to the acceptance of all electronic filings at the following email
-        address: <b>{{ petitioner.email }}</b
-        >.</span
+        address: <b v-if="petitioner.email">{{ petitioner.email }}</b
+        ><span v-else class="blank-line"></span>.</span
       >
     </p>
     <p class="indent" v-else>

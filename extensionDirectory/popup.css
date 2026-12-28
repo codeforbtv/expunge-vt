@@ -47,11 +47,10 @@ p.pet-detail {
 }
 
 .pet-label {
-  width: 100px;
+  flex: 0 0 85px;
   padding-left: 15px;
   font-size: 14px;
   font-weight: bold;
-  font-family: Helvetica, Arial, sans-serif;
 }
 .pet-label-info {
   width: 100%;
@@ -59,7 +58,6 @@ p.pet-detail {
   padding-right: 15px;
   font-size: 14px;
   font-weight: bold;
-  font-family: Helvetica, Arial, sans-serif;
   display: flex;
   flex-direction: column;
   text-decoration: none;
@@ -93,18 +91,6 @@ p.pet-detail {
   text-decoration: none !important;
 }
 
-.empty-state {
-  width: 100%;
-  height: 100%;
-  background-color: white;
-  /* position:fixed; */
-  padding: 0;
-  margin: 0;
-  box-sizing: border-box;
-  top: 0;
-  left: 0;
-  border: 2px solid grey;
-}
 .inset {
   padding-left: 2px;
   padding-right: 2px;
@@ -138,62 +124,15 @@ p.pet-detail {
   width: 50px;
 }
 
-#logoDivCover {
-  display: flex;
-  flex-direction: row;
-  align-content: center;
-  text-align: center;
-  width: 100%;
-  margin-top: 20px;
-}
-
 #mainButtonDiv {
   position: relative;
   z-index: 0;
 }
 
-#code4btv {
-  width: 20%;
-  height: 20%;
-  display: block;
-  margin-left: 100px;
-  margin-right: auto;
-}
-
-#legal-aid {
-  width: 40%;
-  height: 40%;
-  display: block;
-  margin-left: auto;
-  margin-right: 60px;
-}
-
-#introText {
-  margin-top: 10px;
-  width: 80%;
-  text-align: center;
-  margin-left: auto;
-  margin-right: auto;
-  border: 1px solid grey;
-}
-
 .card-header__disposition-date {
-  white-space: nowrap;
+  margin-bottom: 0.4rem;
   font-size: 14px;
-}
-
-.title-page__link {
-  margin-top: 5px;
-  margin-bottom: 10px;
-  width: 70%;
-  text-align: center;
-  margin-left: auto;
-  margin-right: auto;
-}
-#vtCourtsOnlineA {
-  z-index: 99;
-  width: auto !important;
-  margin: 0 auto 0 auto;
+  text-align: left;
 }
 
 .section-label {
@@ -216,9 +155,24 @@ hr {
 }
 
 .card-body {
-  padding: 2px !important;
+  padding: 0.5rem !important;
   font-size: 14px;
-  font-family: Helvetica, Arial, sans-serif;
+}
+.card-body .row {
+  margin: 0 -6px;
+  font-size: 13px;
+}
+.card-body .col-4 {
+  padding: 0 6px;
+}
+.sentence-completed {
+  display: flex;
+  align-items: center;
+  margin: 0.5rem 0 0;
+}
+.sentence-completed input {
+  width: auto;
+  margin: 0 0.5rem;
 }
 
 .card-body p {
@@ -290,7 +244,7 @@ hr {
   justify-content: space-between;
   width: 100%;
   text-align: left;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.25rem;
 }
 .card-header__title-row p {
   margin-bottom: 0;
@@ -301,15 +255,18 @@ hr {
   padding: 0;
 }
 .card-header__meta-data {
-  width: 55%;
+  flex: 1;
+  min-width: 0;
   hyphens: auto;
 }
+/* Wide enough for the longest choice that isn't stipulated */
 .card-header__select {
-  width: 45%;
+  flex: 0 0 250px;
   margin-left: 0.5rem;
 }
 .card-header__select select {
   width: 100%;
+  font-size: 0.8rem;
 }
 
 .card-header__bottom-row {
@@ -320,7 +277,8 @@ hr {
 .card-header__pills-row {
   display: flex;
   flex-direction: row;
-  width: 95%;
+  flex-wrap: wrap;
+  row-gap: 4px;
   margin: 0;
 }
 .card-header__bottom-row i {
@@ -341,6 +299,7 @@ hr {
 
 .pill {
   min-width: 50px;
+  white-space: nowrap;
   font-size: 0.75rem;
   font-weight: bold;
   text-transform: uppercase;
@@ -363,117 +322,4 @@ hr {
   border: 2px solid #555;
   color: #555;
   background-color: transparent;
-}
-.popup-edition-wrap {
-  width: 100%;
-}
-.popup-edition {
-  margin: 15px auto 0px auto;
-  width: 70%;
-  text-align: center;
-  border: 2px solid #003300;
-  color: #4d99d3;
-  font-weight: 800;
-}
-
-.popup-edition-sub {
-  width: 90%;
-  margin: auto auto 5px auto;
-  text-align: center;
-  color: #4d99d3;
-  font-style: italic;
-  font-size: 10px;
-}
-.act-image {
-  width: 100%;
-}
-
-.act-image-wrap {
-  margin: 0 auto 0 auto;
-  width: 200px;
-}
-
-.donate-box {
-  width: 100%;
-  display: flex;
-  flex-direction: row;
-  text-align: center;
-  margin: 0px auto 10px auto;
-}
-
-.donate {
-  margin: 0 auto 0 auto !important;
-  width: 44%;
-}
-
-.asterisk {
-  position: absolute;
-  font-size: 100px;
-  left: 110px;
-  top: 15px;
-  color: red;
-  font-weight: 900;
-  opacity: 0.7;
-}
-
-.asterisk-text {
-  width: 100%;
-  height: 20%;
-  display: block;
-  margin-left: 20px;
-  margin-right: 20px;
-}
-
-.checkbox-container {
-  display: block;
-  position: relative;
-  padding-left: 35px;
-  cursor: pointer;
-  font-size: 16px;
-}
-
-.checkbox-input {
-  position: absolute;
-  left: 10px;
-  opacity: 0;
-  height: 0;
-  width: 0;
-}
-
-.checkmark {
-  position: absolute;
-  top: 0;
-  left: 10px;
-  height: 25px;
-  width: 25px;
-  background-color: #ccc;
-  border-radius: 4px;
-}
-
-.checkbox-container:hover .checkmark {
-  background-color: #bbb;
-}
-
-.checkbox-input:checked ~ .checkmark {
-  background-color: #2196f3;
-}
-
-.checkmark:after {
-  content: '';
-  position: absolute;
-  display: none;
-}
-
-.checkbox-input:checked ~ .checkmark:after {
-  display: block;
-}
-
-.checkbox-container .checkmark:after {
-  left: 9px;
-  top: 5px;
-  width: 5px;
-  height: 10px;
-  border: solid white;
-  border-width: 0 3px 3px 0;
-  transform: rotate(45deg);
 }

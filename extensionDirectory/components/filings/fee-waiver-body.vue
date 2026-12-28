@@ -31,7 +31,7 @@ export default {
 
 <template>
   <div v-bind:id="filing.id" class="filing-body">
-    <p class="indent">
+    <div class="indent">
       NOW COMES {{ petitioner.name }} (DOB:
       {{ dateFormatSimple(petitioner.dob) }}),
       <span v-if="proSeFromRole(settings.role)"
@@ -45,7 +45,10 @@ export default {
       ><span v-if="returnFine(filing.id) > 0 && returnSurcharge(filing.id) > 0"
         >and
       </span>
-      <span v-if="returnFine(filing.id) > 0">suspend the fines </span>associated
+      <span v-if="returnFine(filing.id) > 0">suspend the fines </span>
+      <span v-if="!(returnFine(filing.id) > 0 || returnSurcharge(filing.id) > 0)"
+        >waive the legal financial obligations </span
+      >associated
       with the above-captioned case for the reasons set forth herein.
       <ol>
         <li v-if="returnSurcharge(filing.id) > 0">
@@ -81,6 +84,6 @@ export default {
           economic status.
         </li>
       </ol>
-    </p>
+    </div>
   </div>
 </template>

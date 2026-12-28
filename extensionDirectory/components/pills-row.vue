@@ -1,19 +1,15 @@
 <script>
-import dayjs from 'dayjs';
-
-var duration = require('dayjs/plugin/duration');
-dayjs.extend(duration);
+import { ageAt } from '../eligibility.mjs';
 
 export default {
   props: ["count", "dob"],
-  methods: {
-    decimalAgeInYears: function (value) {
-      if (!value) return "";
-      if (!this.dob) return "";
-      let fromTime = dayjs(value).diff(dayjs(this.dob));
-      let duration = dayjs.duration(fromTime);
-      return (duration.asDays() / 365.25).toFixed(2);
+  computed: {
+    // Every age rule in the statutes looks at the date of the offense
+    ageAtOffense: function () {
+      return ageAt(this.count.allegedOffenseDate, this.dob);
     },
+  },
+  methods: {
     dispositionTrimmer: function (dispo) {
       let trimmedDisp = "";
       if (dispo.length > 15) {
@@ -43,12 +39,7 @@ export default {
                 {{dispositionTrimmer(count.offenseDisposition)}}
             </span>
             </template>
-            <template v-if="count.dispositionDate">
-            <span v-if="decimalAgeInYears(count.dispositionDate) < 18" class='pill pill--rounded pill--outline-green'> Under 18 at time of disposition</span>
-            <span v-if="decimalAgeInYears(count.dispositionDate) >= 18 && decimalAgeInYears(count.dispositionDate) < 21" class='pill pill--rounded pill--outline-green'> Under 21 </span>
-            <span v-if="decimalAgeInYears(count.dispositionDate) >= 21 && decimalAgeInYears(count.dispositionDate) < 25" class='pill pill--rounded pill--outline-green'> Under 25 </span>
-            <span v-if="decimalAgeInYears(count.dispositionDate) >= 21" class='pill pill--rounded pill--outline-black'> Adult </span>
-            </template>
+            <span v-if="ageAtOffense !== undefined" class='pill pill--rounded' :class="ageAtOffense < 25 ? 'pill--outline-green' : 'pill--outline-black'">{{ageAtOffense}} at offense</span>
             <span v-if="count.outstandingPayment == true" class='pill pill--rounded pill--outline-black'>Surcharge</span>
 
         </div>

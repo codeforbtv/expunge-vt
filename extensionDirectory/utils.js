@@ -1,54 +1,22 @@
 
-import hash from 'object-hash';
 import Gumshoe from 'gumshoejs';
 import dayjs from 'dayjs';
 import SmoothScroll from 'smooth-scroll';
 import { toRaw } from 'vue';
 
 import saveAllCountsToHtml from 'saveFile';
+import { ageAt } from './eligibility.mjs';
+import {
+  filingLabel,
+  filingTitle,
+  isFileable,
+  isStipulated,
+  updateSavedCase,
+} from './filing-types.mjs';
+import { defaultSettings } from './store.mjs';
 
 let duration = require('dayjs/plugin/duration');
 dayjs.extend(duration);
-
-const maxCountsOnNoA = 10;
-
-function allDocketNumsObject(counts) {
-  allDocketNums = counts.map(function (count) {
-    return {
-      num: count.docketNum,
-      county: countyCodeFromCounty(count.county),
-      string: count.docketNum + ' ' + countyCodeFromCounty(count.county),
-    };
-  });
-
-  //filter the docket number object array to make it unique
-  let result = allDocketNums.filter((e, i) => {
-    return (
-      allDocketNums.findIndex((x) => {
-        return x.num == e.num && x.county == e.county;
-      }) == i
-    );
-  });
-
-  return result;
-}
-
-function allDocketSheetNumsObject(counts) {
-  allDocketSheetNums = counts.map(function (count) {
-    return { num: count.docketSheetNum };
-  });
-
-  //filter the docket number object array to make it unique
-  let result = allDocketSheetNums.filter((e, i) => {
-    return (
-      allDocketSheetNums.findIndex((x) => {
-        return x.num == e.num;
-      }) == i
-    );
-  });
-
-  return result;
-}
 
 export function autoExpand(field) {
   if (field === undefined) return;
@@ -69,6 +37,16 @@ export function autoExpand(field) {
     8;
 
   field.style.height = height + 'px';
+}
+
+/**
+ * A count's case number as the court writes it. Older ones end with the county's code
+ * ("123-4-12 Cncr"). Newer ones ("21-CR-01234") don't. If the docket had some other ending, keep it.
+ */
+export function caseNumber({ docketNum, county, docketCounty }) {
+  if (/-cr-/i.test(docketNum)) return docketNum;
+  const unusual = docketCounty && !countyNameFromCountyCode(docketCounty) ? docketCounty : '';
+  return [docketNum, unusual || countyCodeFromCounty(county)].filter(Boolean).join(' ');
 }
 
 export function clearAll() {
@@ -147,92 +125,40 @@ export function countyNameFromCountyCode(countyCode) {
   return counties[countyCode];
 }
 
-export function createFilingsFromCounts(vueApp, counts, groupDockets = true) {
-  // get all counties that have counts associated with them
-  let filingCounties = groupByCounty(counts);
+/**
+ * Turns the counts into the documents to print, grouped by county. Every docket gets its own
+ * notice of appearance, a fee waiver if one was asked for, and one petition for each type of
+ * relief. A petition lists all of its docket's counts of that type. Dockets are never combined.
+ *
+ * @param {object[]} counts     The petitioner's counts
+ * @param {object}   responses  What was typed or chosen on the documents
+ */
+export function createFilingsFromCounts(counts, responses) {
+  const toFile = counts.filter((count) => isFileable(count.filingType));
+  return groupBy(toFile, 'county').map((countyCounts) => ({
+    county: countyCounts[0].county,
+    filings: groupBy(countyCounts, 'docketNum')
+      .sort((a, b) => (a[0].docketNum > b[0].docketNum ? 1 : -1))
+      .flatMap((docketCounts) => filingsForDocket(docketCounts, responses)),
+  }));
+}
 
-  //create an array to hold all county filing objects
-  let groupedFilings = [];
-
-  //iterate through all counties and create the filings
-  for (let county in filingCounties) {
-    let countyName = filingCounties[county];
-
-    //filter all counts to the ones only needed for this county
-    let allEligibleCountsForThisCounty = counts.filter(
-      (count) => count.county == countyName && isFileable(count.filingType)
-    );
-
-    //figure out the filing types needed for this county.
-    let filingsForThisCounty = groupByFilingType(
-      allEligibleCountsForThisCounty
-    );
-
-    //if there are no filings needed for this county, move along to the next one.
-    if (filingsForThisCounty.length == 0) continue;
-
-    //create an array to hold all of the filing objects for this county
-    let allFilingsForThisCountyObject = [];
-
-    //add the notice of appearance filing to this county because we have petitions to file
-    //we can only fit a maximum of ~10 docket numbers, so we will create multiple Notices of Appearance to accomodate all docket numbers.
-    let maxDocketsPerNoA = maxCountsOnNoA || 10;
-    let allEligibleCountsForThisCountySegmented = groupCountsByMaxDocketNumber(
-      allEligibleCountsForThisCounty,
-      maxDocketsPerNoA
-    );
-
-    //iterate through the filing types needed for this county and push them into the array
-    for (let i in filingsForThisCounty) {
-      let filingType = filingsForThisCounty[i];
-
-      //if the filing is not one we're going to need a petition for, let's skip to the next filing type
-      if (!isFileable(filingType)) continue;
-
-      //create the filing object that will be added to the array for this county
-      let filingObject = filterAndMakeFilingObject(
-        counts,
-        countyName,
-        filingType
-      );
-
-      //determine if we can use the filling object as is, or if we need to break it into multiple petitions.
-      //this is determined based on the state of the UI checkbox for grouping.
-      if (groupDockets || filingObject.numDocketSheets == 1) {
-        allFilingsForThisCountyObject.push(filingObject);
-        vueApp.createResponseObjectForFiling(filingObject.id);
-      } else {
-        //break the filing object into multiple petitions
-        for (let docketNumIndex in filingObject.docketSheetNums) {
-          let docketSheetNumUnique =
-            filingObject.docketSheetNums[docketNumIndex].num;
-          let brokenOutFilingObject = filterAndMakeFilingObject(
-            filingObject.counts,
-            countyName,
-            filingType,
-            docketSheetNumUnique
-          );
-          allFilingsForThisCountyObject.push(brokenOutFilingObject);
-          vueApp.createResponseObjectForFiling(brokenOutFilingObject.id);
-        }
-      }
-    }
-    // insert NOAs into filings
-    const filingsWithNOAs = vueApp.settings.groupNoas
-      ? vueApp.insertNOAsForEachCounty(allFilingsForThisCountyObject)
-      : vueApp.insertNOAsForEachDocket(allFilingsForThisCountyObject);
-
-    //add all filings for this county to the returned filing object.
-    groupedFilings.push({
-      county: countyName,
-      filings: filingsWithNOAs,
-    });
-  }
-  return groupedFilings;
+function filingsForDocket(counts, responses) {
+  const noa = makeFilingObject(counts, 'NoA');
+  const feeWaiver = responses[noa.id + '-feeForm']
+    ? [
+        makeFilingObject(counts, 'feeWaiver'),
+        makeFilingObject(counts, 'feeWaiverAffidavit'),
+      ]
+    : [];
+  const petitions = groupBy(counts, 'filingType').map((sameType) =>
+    makeFilingObject(sameType, sameType[0].filingType)
+  );
+  return [noa, ...feeWaiver, ...petitions];
 }
 
 export function csvData(vueApp) {
-  return vueApp.rawCounts.map(function (count) {
+  return vueApp.saved.counts.map(function (count) {
     return {
       Petitioner_Name: vueApp.petitioner['name'],
       Petitioner_DOB: vueApp.petitioner.dob,
@@ -241,7 +167,7 @@ export function csvData(vueApp) {
       County: count.county,
       Docket_Sheet_Number: count.docketSheetNum,
       Count_Docket_Number: count.docketNum,
-      Filing_Type: filingNameFromType(count.filingType),
+      Filing_Type: filingLabel(count.filingType),
       Count_Description: count.description,
       Count_Statute_Title: count.titleNum,
       Count_Statute_Section: count.sectionNum,
@@ -259,63 +185,11 @@ function csvFilename(petitioner) {
   );
 }
 
-//Grabs name for header of filing
-function filingNameFromType(filingType) {
-  switch (filingType) {
-    case 'NoA':
-      return 'Notice of Appearance';
-    case 'feeWaiver':
-      return 'Motion to Waive Legal Financial Obligations';
-    case 'feeWaiverAffidavit':
-      return "Petitioner's Sworn Statement in Support of Motion to Waive Legal Financial Obligations";
-    case 'StipExC':
-      return 'Stipulated Petition to Expunge Conviction';
-    case 'ExC':
-      return 'Petition to Expunge Conviction';
-    case 'StipExNC':
-      return 'Stipulated Petition to Expunge Non-Conviction';
-    case 'ExNC':
-      return 'Petition to Expunge Non-Conviction';
-    case 'StipExNCrim':
-      return 'Stipulated Petition to Expunge Non-Criminal Conviction';
-    case 'ExNCrim':
-      return 'Petition to Expunge Non-Criminal Conviction';
-    case 'StipSC':
-      return 'Stipulated Petition to Seal Conviction of Minor';
-    case 'SC':
-      return 'Petition to Seal Conviction of Minor';
-    case 'StipSCAdult':
-      return 'Stipulated Petition to Seal Conviction';
-    case 'SCAdult':
-      return 'Petition to Seal Conviction';
-    case 'StipSDui':
-      return 'Stipulated Petition to Seal DUI Conviction';
-    case 'SDui':
-      return 'Petition to Seal DUI Conviction';
-    case 'StipNegOp':
-      return 'Stipulated Petition to Seal Negligent Operation Conviction';
-    case 'NegOp':
-      return 'Petition to Seal Negligent Operation Conviction';
-    case 'X':
-      return 'Ineligible';
-    default:
-      return 'None';
-  }
-}
-
-function filterAndMakeFilingObject(
-  counts,
-  county,
-  filingType,
-  docketSheetNum = ''
-) {
-  let countsOnThisFiling = counts.filter(
-    (count) =>
-      count.county == county &&
-      count.filingType == filingType &&
-      (docketSheetNum == '' || docketSheetNum == count.docketSheetNum)
+/** Announcements that are still current. Without a readable last day one never shows, so none can linger. */
+export function currentNotices(notices = []) {
+  return notices.filter(
+    ({ lastDay }) => lastDay && dayjs(lastDay).endOf('day') >= dayjs()
   );
-  return makeFilingObject(countsOnThisFiling, filingType, county);
 }
 
 export function dateFormatSimple(value) {
@@ -328,29 +202,21 @@ export function deleteCount(vueApp, countId) {
   vueApp.saved.counts.splice(index, 1);
 }
 
-export function detectChangesInChromeStorage(app, isChromeExtensionPopup) {
-  chrome.storage.onChanged.addListener(function (changes, namespace) {
-    let countsChange = changes['counts'];
-    let responsesChange = changes['responses'];
-
-    if (countsChange === undefined && responsesChange === undefined) return;
-    if (countsChange !== undefined && countsChange.newValue === undefined) {
-      clearAll();
+/** Shows what another open page has saved. */
+export function detectChangesInChromeStorage(app) {
+  // settings are kept in localStorage, which only tells the other tabs when it changes
+  window.addEventListener('storage', function (event) {
+    if (event.key === 'localExpungeVTSettings') loadSettings(app);
+  });
+  chrome.storage.onChanged.addListener(function ({ counts, responses }) {
+    if (!counts && !responses) return;
+    if (counts && !counts.newValue) {
+      document.location.reload(); // the case was cleared
       return;
     }
-    if (!document.hasFocus() ) {
-      app.loadAll();
-    } else if (isChromeExtensionPopup && countsChange !== undefined) {
-      if (countsChange.oldValue !== undefined) {
-          let newDigest = hash(countsChange.newValue.counts);
-          let oldDigest = hash(countsChange.oldValue.counts);
-          if (newDigest !== oldDigest) {
-            app.loadAll();
-          }
-        return;
-      }
-      app.loadAll();
-    }
+    // Only the page in front saves (see saveCounts), so there the change is its own. Loading it
+    // again could put an older value back over what has been typed since.
+    if (!document.hasFocus()) app.loadAll();
   });
 }
 
@@ -369,6 +235,11 @@ export function devLog(data) {
       console.log(data);
     }
   });
+}
+
+/** The address of a count's docket, if it opens a page. A case file could have anything there. */
+export function docketLink(url) {
+  return /^(https?|file|chrome-extension):/i.test(url) ? url : undefined;
 }
 
 export function getError() {
@@ -396,50 +267,16 @@ export function getNextNotaryDate() {
   }
 }
 
-function groupByCounty(counts) {
-  let allCounties = counts.map(function (count) {
-    return count.county;
+/** Splits counts into arrays that share the same value, in the order each value first appears. */
+function groupBy(counts, key) {
+  const groups = new Map();
+  counts.forEach((count) => {
+    if (!groups.has(count[key])) groups.set(count[key], []);
+    groups.get(count[key]).push(count);
   });
-  return allCounties.filter((v, i, a) => a.indexOf(v) === i);
+  return [...groups.values()];
 }
 
-function groupByFilingType(counts) {
-  let allCounts = counts.map(function (count) {
-    return count.filingType;
-  });
-  return allCounts.filter((v, i, a) => a.indexOf(v) === i);
-}
-
-/* Used when there are more docket numbers than will fit on a single Notice of Appearance
- * form. This takes an array[counts], and returns an array[array[counts]]. For example, if
- * the `max` is 10 dockets, then each inner array would have all the counts belonging to the
- * next 10 dockets.
- */
-function groupCountsByMaxDocketNumber(counts, maxLength) {
-  let allDocketNums = allDocketNumsObject(counts);
-  let numDocketGroups = Math.ceil(allDocketNums.length / maxLength);
-  let docketGroups = [];
-
-  // divide all counts into arrays grouped by the `maxLength` number of dockets
-  for (let i = 0; i < numDocketGroups; i++) {
-    let start = i * maxLength;
-    let end = Math.min(i * maxLength + maxLength, allDocketNums.length);
-    let dockets = allDocketNums.slice(start, end);
-    let docketNums = dockets.map((docket) => docket.num);
-    let countGroup = counts.filter((f) => docketNums.includes(f.docketNum));
-    docketGroups.push(countGroup);
-  }
-
-  return docketGroups;
-}
-
-export function handleNewDocketNums(sheetNum) {
-  if (sheetNum.toLowerCase().includes('-cr-')) {
-    return sheetNum.split(' ')[0];
-  } else {
-    return sheetNum;
-  }
-}
 
 export function handlePrintMacro(app) {
   $(document).on('keydown', function (e) {
@@ -471,10 +308,20 @@ export function initAfterVue() {
   });
 }
 
+let scrollSpy;
 export function initScrollDetection() {
+  if (scrollSpy) {
+    // the documents changed: find them again
+    scrollSpy.setup();
+    scrollSpy.detect();
+    return;
+  }
+  // nothing to follow until there are documents
+  if (!document.querySelector('#filing-nav')) return;
+
   // initates the scrollspy for the filing-nav module.
   // see: https://www.npmjs.com/package/gumshoejs#nested-navigation
-  let spy = new Gumshoe('#filing-nav a', {
+  scrollSpy = new Gumshoe('#filing-nav a', {
     nested: true,
     nestedClass: 'active-parent',
     offset: 200, // how far from the top of the page to activate a content area
@@ -500,66 +347,17 @@ export function initTextAreaAutoExpand() {
   );
 }
 
-function isEligible(filingType) {
-  return filingType != 'X';
-}
-
-function isFileable(filingType) {
-  return isSupported(filingType) && isEligible(filingType);
-}
-
-function isSupported(filingType) {
-  switch (filingType) {
-    case 'NoA':
-    case 'StipExC':
-    case 'ExC':
-    case 'StipExNC':
-    case 'ExNC':
-    case 'StipExNCrim':
-    case 'ExNCrim':
-    case 'StipSC':
-    case 'StipSCAdult':
-    case 'StipSDui':
-    case 'SC':
-    case 'SCAdult':
-    case 'SDui':
-    case 'NegOp':
-    case 'StipNegOp':
-    case 'X':
-      return true;
-    default:
-      return false;
-  }
-}
-
-function isStipulated(filingType) {
-  return (
-    filingType == 'StipExC' ||
-    filingType == 'StipExNC' ||
-    filingType == 'StipExNCrim' ||
-    filingType == 'StipSC' ||
-    filingType == 'StipSCAdult' ||
-    filingType == 'StipSDui' ||
-    filingType == 'StipNegOp'
-  );
-}
-
 export function loadAll(vueApp, callback) {
   if (callback === undefined) {
     callback = function () {};
   }
-  devLog(localStorage.getItem('localExpungeVTSettings'));
-  localResult = JSON.parse(localStorage.getItem('localExpungeVTSettings'));
-  if (localResult !== undefined && localResult !== '' && localResult !== null) {
-    vueApp.settings = localResult;
-  } else {
-    vueApp.saveSettings();
-  }
+  loadSettings(vueApp);
 
   chrome.storage.local.get(function (result) {
     //test if we have any data
     devLog('loading all');
     devLog(JSON.stringify(result));
+    updateSavedCase(result.counts, result.responses);
     if (result.counts !== undefined) {
       devLog(result.counts);
       vueApp.saved = result.counts;
@@ -575,6 +373,14 @@ export function loadAll(vueApp, callback) {
     //initAfterVue();
     //});
   });
+}
+
+function loadSettings(vueApp) {
+  const savedSettings = JSON.parse(
+    localStorage.getItem('localExpungeVTSettings') || 'null'
+  );
+  // start from the defaults, so a setting added since the last visit has a value
+  vueApp.settings = { ...defaultSettings(), ...savedSettings };
 }
 
 export function linesBreaksFromArray(array) {
@@ -596,36 +402,25 @@ export function lowercase(value) {
   return value.charAt(0).toLowerCase() + value.slice(1);
 }
 
-/*
- * Creates a filing object from data provided.
- * NOTE: will fail without explaination on civil violations b/c this presumes `counts` is a non-empty array
+/**
+ * Describes one document to print.
+ * @param {object[]} counts  The counts it covers. All of them are on the same docket.
+ * @param {string}   type    A code from filing-types.mjs, or 'NoA', 'feeWaiver', 'feeWaiverAffidavit'
  */
-export function makeFilingObject(counts, filingType, county) {
-  let countsOnThisFiling = counts;
-  let numCounts = countsOnThisFiling.length;
-  let docketNums = allDocketNumsObject(countsOnThisFiling);
-  let numDockets = docketNums.length;
-  let docketSheetNums = allDocketSheetNumsObject(countsOnThisFiling);
-  let numDocketSheets = docketSheetNums.length;
-  let isMultipleCounts = numCounts > 1;
-  let filingId = filingType + '-' + county + '-' + docketNums[0].num;
-
+function makeFilingObject(counts, type) {
+  const { county, docketNum } = counts[0];
   return {
-    id: filingId,
-    type: filingType,
-    title: filingNameFromType(filingType),
+    id: type + '-' + county + '-' + docketNum,
+    type: type,
+    title: filingTitle(type),
+    label: filingLabel(type),
     county: county,
-    numCounts: numCounts,
-    numDockets: numDockets,
-    numDocketSheets: numDocketSheets,
-    multipleCounts: isMultipleCounts,
-    numCountsString: pluralize('Count', numCounts),
-    numDocketsString: pluralize('Docket', numDockets),
-    isStipulated: isStipulated(filingType),
-    isEligible: isEligible(filingType),
-    docketNums: docketNums,
-    docketSheetNums: docketSheetNums,
-    counts: countsOnThisFiling,
+    docketNum: docketNum,
+    caseNum: caseNumber(counts[0]),
+    multipleCounts: counts.length > 1,
+    numCountsString: pluralize('Count', counts.length),
+    isStipulated: isStipulated(type),
+    counts: counts,
   };
 }
 
@@ -663,13 +458,16 @@ export function openManagePage() {
 
 export function pluralize(word, num) {
   let phrase = num + ' ' + word;
-  if (num > 1) return phrase + 's';
+  if (num !== 1) return phrase + 's';
   return phrase;
 }
 
+/** Text as HTML: its line breaks are kept, and anything in it that looks like HTML shows as typed. */
 export function nl2br(rawStr) {
   let breakTag = '<br>';
-  return (rawStr + '').replace(
+  const escaped = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+  const text = (rawStr + '').replace(/[&<>"]/g, (character) => escaped[character]);
+  return text.replace(
     /([^>\r\n]?)(\r\n|\n\r|\r|\n)/g,
     '$1' + breakTag + '$2'
   );
@@ -689,22 +487,6 @@ export function openPetitionsPage() {
       });
     }
   );
-}
-
-export function resetSettings(vueApp, element) {
-  if (confirm('Are you sure you want to reset setting to the defaults?')) {
-    localStorage.removeItem(['localExpungeVTSettings']);
-    vueApp.settings = {
-      attorney: '',
-      attorneyAddress: '',
-      attorneyPhone: '',
-      logoUrl:'',
-      footer1: '- Generated by ExpungeVT -',
-      footer2: '- A Code for BTV Project -',
-      role: 'AttyConsult',
-      forVla: false,
-    };
-  }
 }
 
 export function saveCounts(counts) {
@@ -773,11 +555,8 @@ export function slugify(string) {
 }
 
 export function stringAgeInYearsAtDate(date, dob) {
-  if (!date) return '';
-  if (!dob) return '';
-  let fromTime = dayjs(date).diff(dayjs(dob));
-  let duration = dayjs.duration(fromTime);
-  return (duration.asDays() / 365.25).toFixed(0) + ' yo';
+  const age = ageAt(date, dob);
+  return age === undefined ? '' : age + ' yo';
 }
 
 export function toCountyCode(value) {
@@ -791,6 +570,33 @@ export function proSeFromRole(preparerRole) {
   } else {
     return true;
   }
+}
+
+/** 6 is "VI". Good up to 39, which is a lot of versions. */
+export function romanNumeral(number) {
+  const steps = { X: 10, IX: 9, V: 5, IV: 4, I: 1 };
+  let numeral = '';
+  for (const [letters, value] of Object.entries(steps)) {
+    while (number >= value) {
+      numeral += letters;
+      number -= value;
+    }
+  }
+  return numeral;
+}
+
+/**
+ * Splits text into plain parts and links, so a page can show it without treating any of it as HTML.
+ * Email and https addresses become links. HTML tags are dropped.
+ * @returns {array} eg: [{ text: 'Contact ' }, { text: 'a@b.org', href: 'mailto:a@b.org' }]
+ */
+export function textWithLinks(source) {
+  const { textContent } = new DOMParser().parseFromString(source || '', 'text/html').body;
+  const addresses = /(https:\/\/[^\s<>"]*[\w/]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/;
+  return textContent.split(addresses).map((text, i) => {
+    if (i % 2 === 0) return { text };
+    return { text, href: text.startsWith('https:') ? text : `mailto:${text}` };
+  });
 }
 
 export function todayDate() {

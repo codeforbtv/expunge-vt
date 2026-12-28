@@ -73,6 +73,13 @@ extensionDirectory-build/payload.js
 
 # chrome store files
 build.zip
+ExpungeVT-*.zip
 
 # Puppeteer store files
 .cache/
+
+# dockets waiting for a second check that nothing identifying is left
+sampleDocketHTML/unchecked/
+
+# The wiki has its own repository. A copy of it can sit here while someone edits it.
+/wiki/

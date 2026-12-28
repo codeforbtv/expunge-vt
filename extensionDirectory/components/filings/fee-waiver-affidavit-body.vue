@@ -28,7 +28,7 @@ export default {
 
 <template>
   <div class="filing-body" v-bind:id="filing.id">
-    <p class="indent">
+    <div class="indent">
       {{ petitioner.name }}, being duly sworn, deposes and says under oath:
       <ol>
         <li>
@@ -55,6 +55,6 @@ export default {
           that I may clear my record.
         </li>
       </ol>
-    </p>
+    </div>
   </div>
 </template>

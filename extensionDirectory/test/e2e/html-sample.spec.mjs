@@ -7,14 +7,14 @@ describe('popup.html', async function() {
     });
 
     afterEach(async () => {
-        teardown();
+        await teardown();
     });
 
     it('should display the Code for BTV, Vermont Legal Aid, and Alliance of Civic Technologists image logos', async function() {
         let page = await openPopupInNewPage(global.browser);
-        actLogoHasDimensions(page);
-        code4btvLogoHasDimensions(page);
-        legalAidLogoHasDimensions(page);
+        await actLogoHasDimensions(page);
+        await code4btvLogoHasDimensions(page);
+        await legalAidLogoHasDimensions(page);
     })
 
     it('should display a checkbox that can be clicked.', async function() {

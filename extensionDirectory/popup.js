@@ -1,4 +1,5 @@
 import './popup.css';
+import './first-screen.css';
 import $ from 'jquery';
 import dayjs from 'dayjs';
 import { createApp } from 'vue';
@@ -62,7 +63,8 @@ function initListeners() {
         setParsedCounts();
         break;
       }
-      // DEMO & DEV: TODO - currently we only have demo samples for VCOL dockets
+      // The practice dockets, the sample docket on the web, and dockets saved to a file
+      case 'practice':
       case 'htmlpreview.github.io':
       case 'localhost': {
         parsedData = getOdysseyPetitionerInfo(rawDocketData);
@@ -70,23 +72,14 @@ function initListeners() {
         break;
       }
       case 'expungeVtRecord': {
-        chrome.storage.local.remove(['counts', 'responses'], function () {
-          document.location.reload();
-        });
+        // Read it first, so a damaged file doesn't cost them the case that's open
+        parsedData = readCaseFile(rawDocketData.rawDocket);
+        if (!parsedData) {
+          alert('ExpungeVT can’t read this case file. It may be damaged or incomplete.');
+          break;
+        }
 
-        parsedData = JSON.parse(Base64.decode(rawDocketData.rawDocket));
-        chrome.storage.local.get('counts', function (result) {
-          chrome.storage.local.set({
-            counts: parsedData.saved,
-          });
-        });
-
-        chrome.storage.local.get('responses', function (result) {
-          chrome.storage.local.set({
-            responses: parsedData.responses,
-          });
-        });
-
+        saveAndShow({ counts: parsedData.saved, responses: parsedData.responses || {} });
         break;
       }
       default: {
@@ -97,10 +90,12 @@ function initListeners() {
     function setParsedCounts() {
       chrome.storage.local.get('counts', function (result) {
         combinedData = appendDataWithConfirmation(parsedData, result.counts);
-        chrome.storage.local.set({
-          counts: combinedData,
-        });
+        saveAndShow({ counts: combinedData });
       });
+    }
+
+    function saveAndShow(data) {
+      chrome.storage.local.set(data, () => popup.loadAll());
     }
   });
 
@@ -108,6 +103,20 @@ function initListeners() {
   $('body').on('click', 'select.petitionSelect', function (event) {
     event.stopPropagation();
   });
+}
+
+/**
+ * @param {string} encoded The data from a case file (see saveFile.js)
+ * @returns {object} The saved case, or undefined if this isn't one
+ */
+function readCaseFile(encoded) {
+  try {
+    const caseFile = JSON.parse(Base64.decode(encoded));
+    const { counts } = caseFile.saved;
+    if (counts.every((count) => count instanceof Object)) return caseFile;
+  } catch (error) {
+    devLog(error);
+  }
 }
 
 /**
@@ -277,7 +286,7 @@ function getOdysseyPetitionerInfo(docketData) {
 
     // get name from page and reformat it if necessary
     // Note: it would be more durable to parse the fname, lname and any titles (Jr, III, etc) - possible refactor.
-    const rawName = $('.ng-binding.roa-text-bold', partyInfo).html().trim();
+    const rawName = $('.ng-binding.roa-text-bold', partyInfo).first().text().trim();
     currentDocket.defName = formatPetitionersName(rawName);
 
     currentDocket.defDOB = partyInfo
@@ -329,13 +338,16 @@ function getOdysseyCountInfo(docket, docketUrl) {
     ? caseNumSpans[2].textContent.trim()
     : null;
   let [docketNum, docketCounty] = isCaseNumberSpan
-    ? docketSheetNum.split(' ')
+    ? docketSheetNum.split(/\s+/)
     : [null, null];
   let county = countyNameFromCountyCode(docketCounty);
 
-  if (typeof docketCounty === 'undefined') {
+  // newer case numbers have no county code, and a few older ones end in an unusual one
+  if (!county) {
     const countyTitle = docket.find('#roa-header div').get();
     county = countyTitle[0].textContent.trim().replace(' Unit', '');
+  }
+  if (typeof docketCounty === 'undefined') {
     docketSheetNum = docketNum + ' ' + countyCodeFromCounty(county);
   }
   // parse each offense
@@ -355,18 +367,14 @@ function getOdysseyCountInfo(docket, docketUrl) {
     else if (jqRow.hasClass('hide-xs') && jqRow.hasClass('hide-sm')) {
       const countNum = parseInt(jqRow.find('td:first').text().trim(), 10); // force parse '1.' as number 1
       const description = jqRow.find('td:nth-child(2)').text().trim();
-      const statute = jqRow
-        .find('td:nth-child(4) .roa-inline div:last')
-        .text()
-        .trim();
-      const statuteTitle = statute.match(/^\S+/) || 'err';
-      const statuteSection = statute.match(/\S+$/) || 'err';
-      const degree = jqRow
-        .find('td:nth-child(5) .roa-inline div:last')
-        .text()
-        .trim();
-      const offenseDate = jqRow.find('td:nth-child(6)').text().trim();
-      const filedDate = jqRow.find('td:nth-child(7)').text().trim();
+      // The other columns hold a label (for phones) and then the value
+      const column = (n) => jqRow.find(`td:nth-child(${n}) .roa-inline div:last`).text().trim();
+      const statute = column(4);
+      // eg: "13 VSA 1026(a)(1)". Some have a space before the subsection: "7 VSA 657 (a)"
+      const [titleNum, , ...section] = statute.split(/\s+/);
+      const degree = column(5);
+      const offenseDate = column(6);
+      const filedDate = column(7);
       const offenseData = jqRow.next().text().trim(); // TODO: parse further (if necessary)
       offenseArray.push({
         countNum: countNum,
@@ -379,8 +387,8 @@ function getOdysseyCountInfo(docket, docketUrl) {
         arrestCitationDate: formatDate(filedDate),
         description: description,
         filingType: 'X',
-        titleNum: statuteTitle[0],
-        sectionNum: statuteSection[0],
+        titleNum: titleNum,
+        sectionNum: section.join(''),
         unparsedOffenseData: offenseData,
         url: docketUrl,
       });
@@ -394,67 +402,45 @@ function getOdysseyCountInfo(docket, docketUrl) {
     .find('.roa-section-content md-content > div');
 
   // parse each plea event and add to offenseArray
-  dispositionDivs.find('.roa-event-plea-event').each(function (i) {
-    // parse plea information
-    const jqPlea = $(this);
-    const countText = jqPlea
-      .find('.roa-event-content > div > div > div:nth-child(2)')
-      .text()
-      .trim();
-    const countNum = parseInt(countText.substr(0, 1), 10);
-    const pleaDate = jqPlea.find('.roa-event-date-col').text().trim();
-    const decision = jqPlea
-      .find('.roa-event-content > div > div > div:nth-child(3)')
-      .text()
-      .trim();
-
-    // find and update this offense in the offenseArray
-    const index = offenseArray.findIndex((o) => o.countNum === countNum);
-    offenseArray[index].plea = {
-      decision: decision,
-      date: formatDate(pleaDate),
-    };
+  dispositionDivs.find('.roa-event-plea-event').each(function () {
+    const date = eventDate($(this));
+    decisionsIn($(this)).forEach(({ countNum, decision }) => {
+      const offense = offenseArray.find((o) => o.countNum === countNum);
+      if (!offense || isOlder(date, offense.plea?.date)) return;
+      offense.plea = { decision, date };
+    });
   });
 
   // parse each disposition event and add to offenseArray
-  dispositionDivs
-    .find('.roa-event-criminal-disposition-event')
-    .each(function (i) {
-      // parse disposition information
-      const jqDisp = $(this);
-      const dispDate = jqDisp.find('.roa-event-date-col').text().trim();
-      const countText = jqDisp
-        .find('.roa-event-content > div > div > div:first')
-        .text()
-        .trim();
+  dispositionDivs.find('.roa-event-criminal-disposition-event').each(function () {
+    const date = eventDate($(this));
+    decisionsIn($(this)).forEach(({ countNum, decision }) => {
+      const offense = offenseArray.find((o) => o.countNum === countNum);
+      if (!offense || isOlder(date, offense.dispositionDate)) return;
 
-      /* TODO: handle the case where the count number cannot be parsed */
-      const parsedNum = countText.match(/^\d+/);
-      const countNum = parsedNum.length == 1 ? parseInt(parsedNum[0], 10) : 0;
-      let decision = jqDisp
-        .find('.roa-event-content > div > div > div:nth-child(2)')
-        .text()
-        .trim();
-
-      // find array index of this offense
-      const index = offenseArray.findIndex((o) => o.countNum === countNum);
-
-      // conditionally modify the decision text
-      let modifiedDecision = decision;
-      if (
-        ((decision.toLowerCase().includes('guilty') &&
-          !decision.toLowerCase().includes('jury')) ||
-          decision.toLowerCase().includes('nolo')) && // Nolo == not admitting guilt, equivalant to guilty
-        typeof offenseArray[index].plea !== 'undefined' &&
-        offenseArray[index].plea.decision !== null
-      ) {
-        modifiedDecision = 'Plea: ' + offenseArray[index].plea.decision;
-      }
-      // update offense
-      offenseArray[index].offenseDisposition = modifiedDecision;
-      offenseArray[index].dispositionDate = formatDate(dispDate);
-      offenseArray[index].isDismissed = isDismissed(decision);
+      // Say how the person pled if the count ended in a conviction. Nolo is not an admission, but it convicts.
+      const convicted = /guilty|nolo/i.test(decision) && !/not guilty|jury/i.test(decision);
+      offense.offenseDisposition =
+        convicted && offense.plea ? 'Plea: ' + offense.plea.decision : decision;
+      offense.dispositionDate = date;
+      offense.isDismissed = isDismissed(decision);
     });
+  });
+
+  // A deferred sentence is listed on its own, and it changes what can be filed
+  dispositionDivs.find('.roa-event-sentence-event').each(function () {
+    if (!/deferred/i.test($(this).find('.roa-event-content .roa-text-bold').text())) return;
+    $(this)
+      .find('.roa-event-content > div > div > .roa-pad-bottom > .roa-indent')
+      .each(function () {
+        const countNum = parseInt($(this).text().trim(), 10);
+        const offense = offenseArray.find((o) => o.countNum === countNum);
+        if (!offense || /deferred/i.test(offense.offenseDisposition)) return;
+        offense.offenseDisposition = [offense.offenseDisposition, '(Deferred Sentence)']
+          .filter(Boolean)
+          .join(' ');
+      });
+  });
 
   // parse Financial Information (if present)
   const feeDiv = docket
@@ -462,21 +448,14 @@ function getOdysseyCountInfo(docket, docketUrl) {
     .parent()
     .find('.roa-finance-case-fees');
   if (feeDiv.length == 1) {
-    const rawBalance = feeDiv
-      .find('div.roa-finance-row.roa-text-bold:last')
-      .text()
-      .trim();
-    if (rawBalance.startsWith('Balance Due')) {
-      const asOfArr = rawBalance.match(/as of (\d+\/\d+\/\d+)/);
-      const asOf = asOfArr.length >= 2 ? asOfArr[1] : null; // not sure if we need the date, but here it is anyway
-      const balanceArr = rawBalance.match(/\d+\.\d\d$/);
-      const balance = balanceArr.length >= 1 ? balanceArr[0] : null;
-      if (balance != null) {
-        offenseArray.map((offense) => {
-          offense.outstandingPayment = true;
-        });
-      }
-    }
+    // The last line is the balance. A credit is shown as a negative or in parentheses.
+    const lastLine = feeDiv.find('div.roa-finance-row.roa-text-bold:last');
+    const balance = /^Balance Due/.test(lastLine.text().trim())
+      ? parseFloat(lastLine.children().last().text().replace(/[$,\s]/g, ''))
+      : 0;
+    offenseArray.forEach((offense) => {
+      offense.outstandingPayment = balance > 0;
+    });
   }
 
   // generate uid & guids for each offense
@@ -489,6 +468,39 @@ function getOdysseyCountInfo(docket, docketUrl) {
   devLog('Parsed Offenses: ');
   devLog(offenseArray);
   return offenseArray;
+}
+
+/** The date of an entry in the docket's Dispositions section, as YYYY-MM-DD. */
+function eventDate(event) {
+  return formatDate(event.find('.roa-event-date-col').text().trim());
+}
+
+/** True if a count already has a later date than this one. The docket can list the newest first. */
+function isOlder(date, existingDate) {
+  return Boolean(date && existingDate && date < existingDate);
+}
+
+/**
+ * What a plea or disposition entry says about each count. The court often lists several counts
+ * under one entry.
+ * @param {jQuery obj} event
+ * @returns {array} eg: [{ countNum: 1, decision: 'Dismissed by State' }, { countNum: 2, decision: 'Guilty' }]
+ */
+function decisionsIn(event) {
+  return event
+    .find('.roa-event-content > div > div')
+    .map(function () {
+      // One line names the charge ("1. DUI #1-INFLUENCE") and the line after it has the decision
+      const charge = $(this)
+        .children()
+        .filter((i, line) => $(line).find('*').addBack().is('.roa-outdent-first-line'))
+        .first();
+      return {
+        countNum: parseInt(charge.text().trim(), 10),
+        decision: charge.next().text().trim(),
+      };
+    })
+    .get();
 }
 
 /**
@@ -513,20 +525,18 @@ function devLog(data) {
  * @param {string} date A date in the format 'MM/DD/YYYY'
  */
 function formatDate(date) {
-  return dayjs(date, 'MM/DD/YYYY').format('YYYY-MM-DD');
+  const parsed = dayjs(date, 'MM/DD/YYYY');
+  return parsed.isValid() ? parsed.format('YYYY-MM-DD') : '';
 }
 
 /**
- * Determines whether a count was dismissed
+ * Determines whether a count ended without a conviction
  * @param {string} offenseDisposition The text of the disposition decision
  */
 function isDismissed(offenseDisposition) {
-  let dispositionNormalized = offenseDisposition.toLowerCase().trim();
-  if (dispositionNormalized.toLowerCase().substr(0, 12) === 'dismissed by') {
-    return true;
-  } else {
-    return false;
-  }
+  return /^(dismissed|acquit|not guilty)|no probable cause/i.test(
+    offenseDisposition.trim()
+  );
 }
 
 function isFelOrMisd(element) {
@@ -714,4 +724,4 @@ let Base64 = {
 const app = createApp(PopupApp)
 const pinia = createPinia()
 app.use(pinia)
-app.mount('#filing-app');
+const popup = app.mount('#filing-app');

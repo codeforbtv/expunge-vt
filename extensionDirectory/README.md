@@ -7,7 +7,7 @@ From the user's perspective this extension can be divided as follows:
 - **Extention Popup**: the popup shown when the user clicks on the extension icon in the browser.
 - **Manage Counts Page**: an edit page offering the user a web form where they can manually edit the information used by the extension
 - **Petition Page**: a read-only page that provides the user with a print-view of the petitions to be printed and a side navigation with summary information and links to each section
-  - **CSV Export**: a button exporting (some? all?) information to CSV for download.
+  - **Save**: downloads the case as a file that "Load Case File" can open later
   - **Settings**: allows user to set the preparer information and toggle the VLA logo & footer
 
 ## File Structure
@@ -74,6 +74,14 @@ The remaining files have various purposes:
 
 # Deploying this Chrome Extension
 
+## Sharing a test version
+
+1. Set `version_name` in `static/manifest.json`, for example `"Act 60 test 1.1"`. Chrome shows it on the extension's card in place of the version number.
+2. Run `npm run build`, then `npm run zip`. It makes `ExpungeVT-<version_name>.zip` in the main folder of this repo.
+3. Testers unzip it, then use **Load unpacked** on the folder. They should turn off the Chrome Store version while testing.
+
+Before releasing, remove `version_name` and bump the version as described below.
+
 ## Publishing to the Chrome Store
 [The docs explain this](https://developer.chrome.com/docs/webstore/publish/). After you've done this once though, this all you'll need to do the next time.
 
@@ -86,23 +94,64 @@ The remaining files have various purposes:
 **Version bump**
 
 1. Note the current version published in the developer dashboard
-2. Pick the next appropriate [semantic version](https://semver.org/) (major.minor.bug)
-3. Commit
+2. Pick the next appropriate [semantic version](https://semver.org/) (major.minor.bug), and put it in `static/manifest.json` and `package.json`
+3. Remove `version_name` from `static/manifest.json`
+4. Commit
 
 **Pem key**
 
 **Create your item's zip file** 
 ```
-$ cd expunge-vt/
-$ cd extensionDirectory
-$ zip -r ../text-only-7-19-2021.zip *
+$ cd expunge-vt/extensionDirectory
+$ npm run build
+$ npm test
+$ npm run zip
 ```
+It makes `ExpungeVT-<version>.zip` in the main folder of this repo.
 
 **Upload the zip file**
 
 In the Developer Dashboard, click the 'Package' nav link on the left and pick out your zip file.
 
+**Update the store page**
 
+Its description and pictures have to be put in by hand. Copy them from [our record of the page](../logo/chrome-web-store/store-page.md), and keep that record up to date.
+
+**Update the wiki**
+
+Check that it still matches, starting with the note at the top of its Home page.
+
+## The wiki
+
+[The wiki](https://github.com/codeforbtv/expunge-vt/wiki) has its own git repository. To edit it, run `git clone https://github.com/codeforbtv/expunge-vt.wiki.git wiki` in the main folder of this repo, which ignores that folder. A push there is public right away. Take its pictures from the practice dockets, never a real case.
+
+## Logo
+
+Every size is made from a few drawings:
+
+* `static/images/logo.svg`, with simpler ones for small sizes: `logo-48.svg`, `logo-32.svg` and `logo-16.svg`
+* `static/images/letterhead.svg`: the plain scales and name on the client's cover letter, used when no other logo is set
+* `../logo/expungevt-vi-*.svg`: the name with its edition number, for light and dark backgrounds
+
+After changing one, run `npm run make-logos`. It takes a few seconds and updates:
+
+* `static/images/icon_*.png`: the icons the extension uses
+* `../logo/`: the logo from 16 to 1024 pixels, plus an SVG that works at any size, and pictures of the lettering
+* `../logo/chrome-web-store/`: the store listing's icon and its two promo images, at [the sizes Google asks for](https://developer.chrome.com/docs/webstore/images)
+
+The logo has two colors: `#FF6B3D` for the sun and `#1F2A37` for the scales. On a dark background its outlines are cream, `#FFF1DC`. The name is set in Alfa Slab One and the edition number in Black Ops One. Both fonts are in `static/fonts/` with their licenses.
+
+The edition number comes from the version in `static/manifest.json` (6.0 is VI), and the tagline under it is the start of the manifest's `description`, up to the colon.
+
+## Practice dockets
+
+The people and cases are made up, in `practice/cases.mjs`, and each has a lesson on what to file and why. `npm run build` turns them into pages. To add one, copy an existing entry. The unit tests check that its case number is one the courts haven't reached, that its events are in order, and that every statute it cites can be linked.
+
+`npm run make-sample` writes the first docket to `../sampleDocketHTML/sample1.html`, which the project's website links to.
+
+## Tests
+
+Run `npm run build` first, then `npm test`. The browser tests need a [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/). If Puppeteer's own didn't install, set `PUPPETEER_EXECUTABLE_PATH` to another one. Regular Chrome no longer loads extensions from the command line.
 
 ## The 'ExpungeVT' publisher account
 This extension is deployed under a '[group publisher](https://developer.chrome.com/docs/webstore/group-publishers/)' account which provides a group account where we can grant new developers permission to publish changes to the chrome store. 
@@ -115,6 +164,7 @@ Simple, but hard to find: check the [top-right corner for a dropdown](https://de
 
 ## Next Steps
 
+* Publish to the Chrome Web Store from GitHub instead of uploading a zip by hand, so every release can be traced to its branch and commit. The store's API (version 2) can upload and publish from a GitHub Action using a [service account](https://developer.chrome.com/docs/webstore/service-accounts).
 * npm run build:watch works
 * Fix images in components/popup.vue
 * Create a eseparate components/filings.vue and somehow get filings.js to use the right app (filings Or popup) based on... presence of a div??

@@ -1,0 +1,156 @@
+/* The list of practice dockets, in the colors of the popup's first screen (first-screen.css) */
+@font-face {
+  font-family: 'Alfa Slab One';
+  src: url('/fonts/AlfaSlabOne.woff2') format('woff2');
+}
+
+:root {
+  --sun: #ff6b3d;
+  --steel: #1f2a37;
+  --paper: #fff1dc;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 0 24px 48px;
+  color: var(--paper);
+  background: var(--steel);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+header {
+  position: relative;
+  margin: 0 -24px 32px;
+  padding: 24px 24px 20px;
+  border-bottom: 4px solid var(--sun);
+  text-align: center;
+  overflow: hidden;
+}
+/* Beams of light from the horizon, as on the first screen */
+header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(
+    from -5deg at 50% 100%,
+    var(--sun) 0 10deg,
+    transparent 0 20deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 50% 100%, #000, transparent 70%);
+  opacity: 0.14;
+}
+header > * {
+  position: relative;
+}
+header img {
+  height: 130px;
+}
+h1 {
+  margin: 4px 0 0;
+  font: 400 44px/1.1 'Alfa Slab One', Rockwell, serif;
+}
+header p {
+  margin: 8px 0 0;
+  font-size: 18px;
+}
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.steps {
+  max-width: 760px;
+  margin: 0 auto 36px;
+  padding-left: 28px;
+}
+.steps li {
+  padding: 3px 0 3px 6px;
+}
+.steps li::marker {
+  color: var(--sun);
+  font-weight: 700;
+}
+
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.plate {
+  --rivet: radial-gradient(circle, var(--steel) 2.4px, transparent 3px);
+  padding: 20px 28px;
+  border-radius: 5px;
+  color: var(--steel);
+  background: var(--rivet) 0 0 / 20px 20px no-repeat,
+    var(--rivet) 100% 0 / 20px 20px no-repeat,
+    var(--rivet) 0 100% / 20px 20px no-repeat,
+    var(--rivet) 100% 100% / 20px 20px no-repeat, var(--paper);
+}
+h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.plate > p {
+  margin: 0;
+}
+.plate ul {
+  margin: 10px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.plate li a {
+  display: inline-block;
+  margin: 3px 6px 3px 0;
+  padding: 4px 12px;
+  border-radius: 4px;
+  color: var(--paper);
+  background: var(--steel);
+  font-weight: 700;
+  text-decoration: none;
+}
+.plate li a:hover {
+  color: var(--steel);
+  background: var(--sun);
+}
+summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+summary:hover {
+  text-decoration: underline;
+}
+details p {
+  margin: 10px 0 0;
+}
+table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.35;
+}
+td:first-child {
+  white-space: nowrap;
+}
+th,
+td {
+  padding: 5px 8px 5px 0;
+  border-bottom: 1px solid rgba(31, 42, 55, 0.3);
+  text-align: left;
+  vertical-align: top;
+}
+a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+:is(a, summary):focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+footer {
+  max-width: 760px;
+  margin: 36px auto 0;
+  text-align: center;
+}

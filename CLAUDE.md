@@ -24,8 +24,12 @@ npm run build            # runs `node build.js` (esbuild). Won't hang; puppeteer
 npm run pretty-up        # prettier --write over js/html/css
 npm run pretty-check
 
-# Tests — puppeteer e2e, launches a REAL headed Chrome that loads build/
+# Tests — unit tests plus puppeteer e2e, which loads build/ into headless Chrome
 npm test                 # requires a prior `npm run build` AND puppeteer's Chromium installed
+                         # (or set PUPPETEER_EXECUTABLE_PATH to a Chrome for Testing)
+npm run test:unit        # just the petition list and waiting periods; no browser or build needed
+# Read dockets with the built extension: lists what it found, misreadings and leftover personal details
+npm run check-dockets -- ../sampleDocketHTML/unchecked/*.html
 # Single test (mocha --grep):
 node ./node_modules/mocha/bin/mocha.js --require mocha-fixtures.mjs --config .mocharc.js test/e2e/html-sample.spec.mjs --grep "checkbox"
 ```
@@ -38,6 +42,7 @@ node ./node_modules/mocha/bin/mocha.js --require mocha-fixtures.mjs --config .mo
 
 - The real bundler is **esbuild**, configured inline in [build.js](extensionDirectory/build.js). `webpack.config.js` is legacy/unused — ignore it.
 - Entry points bundled: `background.js`, `store.mjs`, `index.js`, `manage-counts.js`, `payload.js`, `filings.js`, `saveFile.js`.
+- After `static/`, it writes the practice dockets ([practice/pages.mjs](extensionDirectory/practice/pages.mjs)) and copies `package-lock.json`, so the packages that ship are the versions in the lock file.
 - Source of truth vs. generated output:
   - Edit source in `extensionDirectory/` and static assets (manifest, `*.html`, images) in [extensionDirectory/static/](extensionDirectory/static/).
   - **Never edit `extensionDirectory/build/`** — it is regenerated on every build (esbuild bundles + `static/` is copied in).
@@ -45,7 +50,7 @@ node ./node_modules/mocha/bin/mocha.js --require mocha-fixtures.mjs --config .mo
 
 ## Architecture — the data flow
 
-This is a plain-JS extension where **Vue 3 is used only as a templating engine** (do not treat it as a typical Vue SPA). State lives in **two layers**: a Pinia store ([store.mjs](extensionDirectory/store.mjs), `useDataStore`) and `chrome.storage.local` — keep them in mind together when tracing data.
+This is a plain-JS extension where **Vue 3 is used only as a templating engine** (do not treat it as a typical Vue SPA). State lives in **two layers**: a Pinia store ([store.mjs](extensionDirectory/store.mjs), `useDataStore`) and `chrome.storage.local` — keep them in mind together when tracing data. Every change is saved as it's typed, but only by the page in front. The others then load it (`detectChangesInChromeStorage` in [utils.js](extensionDirectory/utils.js)). The page in front must never reload its own saves, because an older value can land on top of what was typed since. [saving.spec.mjs](extensionDirectory/test/e2e/saving.spec.mjs) tests this.
 
 1. **[background.js](extensionDirectory/background.js)** — the MV3 service worker. Uses `declarativeContent` to decide which pages show the extension icon (the VT court portals, the demo site, local files, new tabs). Clears `chrome.storage.local` on browser startup.
 
@@ -56,7 +61,7 @@ This is a plain-JS extension where **Vue 3 is used only as a templating engine**
 4. **Three UI surfaces**, each its own bundle that mounts a Vue app reading from Pinia + `chrome.storage`:
    - **Popup** — [index.js](extensionDirectory/index.js) → `popup.js` + [components/popup.vue](extensionDirectory/components/popup.vue). Dashboard, terms acceptance, preparer/settings.
    - **Manage Counts** — [manage-counts.js](extensionDirectory/manage-counts.js) → [components/manage-counts.vue](extensionDirectory/components/manage-counts.vue). Editable form over the parsed data.
-   - **Petitions/Filings** — [filings.js](extensionDirectory/filings.js) → [components/filings.vue](extensionDirectory/components/filings.vue). Print view of petitions grouped by county/docket, plus CSV export and side-nav.
+   - **Petitions/Filings** — [filings.js](extensionDirectory/filings.js) → [components/filings.vue](extensionDirectory/components/filings.vue). Print view of petitions grouped by county/docket, with a side-nav.
 
 5. **Save/Load case files** — [saveFile.js](extensionDirectory/saveFile.js) serializes all data into a **Base64-obfuscated, self-contained HTML file** (title `ExpungeVT Case Record`) the user downloads. Re-opening that file in Chrome routes through the `expungeVtRecord` branch in `payload.js`/`popup.js` to restore state. This is why the `downloads` permission exists and why `payload.js` handles the `file://` case.
 
@@ -64,10 +69,21 @@ This is a plain-JS extension where **Vue 3 is used only as a templating engine**
 
 - **Odyssey** = the VT Judiciary Public Portal (Tyler Technologies). Two live hostnames handled: `portal.vtcourts.gov` and `publicportal.courts.vt.gov`. `htmlpreview.github.io`/`localhost` are the demo/dev paths that reuse the Odyssey parser. Older "VCOL" references are legacy.
 - **Counties**: petitions are organized by Vermont's 14 counties, each with a court code (e.g. `Ancr`=Addison, `Cncr`=Chittenden). The county-code ↔ county-name maps live in [popup.js](extensionDirectory/popup.js).
-- **Counts / dockets**: a docket contains counts; counts carry a `uid` used for dedup when merging multiple scrapes for the same petitioner.
-- Test dockets live in [sampleDocketHTML/](sampleDocketHTML/); [clinicDocs/](clinicDocs/) holds the blank reference forms the petitions replicate (reference only, unused by code).
+- **Counts / dockets**: a docket contains counts; counts carry a `uid` used for dedup when merging multiple scrapes for the same petitioner. Each docket gets its own petition, never combined with another. Counts on one docket that ask for the same relief share a petition.
+- **Practice dockets**: made-up people and cases in [practice/cases.mjs](extensionDirectory/practice/cases.mjs), shown by the extension's own `practice.html`. Chrome won't run `payload.js` on extension pages, so `addDocketCounts` in popup.vue reads them itself.
+- **Online file**: every installed copy, including old versions, reads `config/adminConfig.json` from the `master` branch of the public repo `codeforbtv/expungeVT-admin` as soon as it opens. It holds the first screen's message, dated announcements, letter text and court phone numbers. A push there goes live for everyone at once.
+- **Text from outside** (dockets, case files, the online file) must never be treated as HTML or as a link without a check. [outside-text.spec.mjs](extensionDirectory/test/e2e/outside-text.spec.mjs) tests this on every page.
+- **Petition types** are listed once, in [filing-types.mjs](extensionDirectory/filing-types.mjs): codes, menu labels, titles, statutes, checkout headings. Menus, petitions and the checkout sheet all read it. Never rename a code, because saved case files contain them.
+- **Act 60 of 2025** made sealing the usual relief as of July 1, 2025. Waiting periods and the on-screen notes are in [eligibility.mjs](extensionDirectory/eligibility.mjs). Expungement under the prior law is offered only when a setting is turned on (`allowPriorLaw`, off by default), and the notes about it must never print.
+- **Petitions** all use [petition-body.vue](extensionDirectory/components/filings/petition-body.vue), which follows the court's forms 200-00129 and 200-00130.
+- Test dockets live in [sampleDocketHTML/](sampleDocketHTML/). `unchecked/` is ignored by git and may hold real people's information: never commit, upload or quote it. Public samples are invented, never scrubbed from a real case. `sample1.html` is generated from the practice dockets (`npm run make-sample`).
+- [clinicDocs/](clinicDocs/) holds the court's blank forms, current and historical (reference only, unused by code). Its [README](clinicDocs/README.md) says what each one is.
 
 ## Release / gotchas
 
-- A release requires bumping the version in **both** [extensionDirectory/package.json](extensionDirectory/package.json) and [extensionDirectory/static/manifest.json](extensionDirectory/static/manifest.json) (currently 5.1.3), then zipping `build/` for the Chrome Web Store (see [extensionDirectory/README.md](extensionDirectory/README.md)).
+- A release requires bumping the version in **both** [extensionDirectory/package.json](extensionDirectory/package.json) and [extensionDirectory/static/manifest.json](extensionDirectory/static/manifest.json) (currently 6.0, shown to users as "VI"), then `npm run build` and `npm run zip` for the Chrome Web Store (see [extensionDirectory/README.md](extensionDirectory/README.md)).
+- The store page's text and pictures can only be changed by hand. [store-page.md](logo/chrome-web-store/store-page.md) is the record of what it says.
+- The **wiki** is a separate public repository. A copy may sit in `wiki/`, which git ignores here; pushing from there publishes at once. Its law pages say when they were last checked. Only made-up cases go in its pictures.
+- `version_name` in the manifest marks a test version (Chrome shows it instead of the number). Remove it when releasing. See [extensionDirectory/README.md](extensionDirectory/README.md) for sharing a test version.
+- [filings.vue](extensionDirectory/components/filings.vue) and [manage-counts.vue](extensionDirectory/components/manage-counts.vue) have CRLF line endings. Keep them, or the whole file shows up as changed.
 - The **root [README.md](README.md) publishes to the public GitHub Pages site on merge to `master`** — keep its content public-appropriate.

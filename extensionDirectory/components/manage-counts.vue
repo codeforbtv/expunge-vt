@@ -10,6 +10,7 @@ import { toRaw } from 'vue';
 import { storeToRefs } from 'pinia';
 
 import {
+  caseNumber,
   confirmDeleteCount,
   countyCodeFromCounty,
   dateFormatSimple,
@@ -31,10 +32,12 @@ import {
   toCountyCode,
 } from '../utils';
 
+import filingTypeSelect from './filing-type-select.vue';
 import { useDataStore } from '../store.mjs';
 
 export default {
   // el: '#filing-app',
+  components: { filingTypeSelect },
   data() {
     return {
       settings,
@@ -50,24 +53,6 @@ export default {
     } = storeToRefs(useDataStore());
   },
   watch: {
-    // Affects "consolidation" checkboxes in filings page header
-    // This watch ensures that "NoAs" checkbox IS checked when "Petitions" checkbox is checked
-    groupCounts: {
-      handler(value) {
-        if (value) {
-          this.settings.groupNoas = true;
-        }
-      },
-    },
-    // Affects "consolidation" checkboxes in filings page header
-    // This watch ensures that "Petitions" checkbox IS NOT checked when unchecking "NoAs" checkbox
-    groupNoas: {
-      handler(value) {
-        if (!value) {
-          this.settings.groupCounts = false;
-        }
-      },
-    },
     responses: {
       handler() {
         this.saveResponses();
@@ -115,7 +100,7 @@ export default {
   mounted() {
     devLog('App mounted!');
     this.loadAll();
-    detectChangesInChromeStorage(this, false);
+    detectChangesInChromeStorage(this);
     handlePrintMacro(this);
     //This is to make sure dynamically created table are unique across tab in order to avoid errors
     this.uniqueId = this._uid;
@@ -202,6 +187,7 @@ export default {
     stringAgeInYearsAtDate: stringAgeInYearsAtDate,
     sinceNow: sinceNow,
     dateFormatSimple: dateFormatSimple,
+    caseNumber,
     toCountyCode,
   },
   computed: {
@@ -214,23 +200,6 @@ export default {
       };
     },
     maxDate: maxDate,
-    /* Checks the computed `filings` property to see how many unique dockets there are */
-    numDockets: function () {
-      const dockets = this.filings
-        .map((f) =>
-          f.filings
-            .map((f2) => f2.docketNums.map((d) => d.string).flat())
-            .flat()
-        )
-        .flat();
-      const uniqueDockets = dockets.reduce((acc, n) => {
-        if (!acc.includes(n)) {
-          acc.push(n);
-        }
-        return acc;
-      }, []);
-      return uniqueDockets.length;
-    },
     todayDate: function () {
       date = dayjs().format('MMMM D[, ]YYYY');
       return date;
@@ -256,8 +225,8 @@ export default {
       </div>
     </div>
 
-    <div style="margin: 40px;">
-      <h2>Petitioner Information</h2>
+    <div class="edit-count">
+      <h3 class="edit-count__title">Petitioner Information</h3>
 
       <div>
         <label>
@@ -286,19 +255,18 @@ export default {
       class="edit-count"
       v-for="(group, index) in saved.counts"
       v-bind:id="group"
-      style="margin: 40px;"
     >
       <h3 class="edit-count__title">
         Count {{ index + 1 }}:
         <span v-if="group.description">{{ group.description }}</span>
       </h3>
       <p>
-        <b>{{ group.docketNum }} {{ toCountyCode(group.county) }}</b>
+        <b>{{ caseNumber(group) }}</b>
       </p>
 
       <form>
         <div>
-          <label style="min-width: 70%;">
+          <label class="edit-count__wide">
             Count Description<b>*</b>
             <input
               required=""
@@ -348,38 +316,23 @@ export default {
                 placeholder="Disposition Date"
                 :max="maxDate"
             /></label>
+
+            <label>
+              <span>Sentence Completed</span>
+              <input
+                class="form-control"
+                type="date"
+                v-model="group.sentenceCompletedDate"
+                :max="maxDate"
+            /></label>
           </div>
 
           <label>
             Filing for this count<b>*</b>
-            <select
-              class="form-control petitionSelect selectpicker"
+            <filing-type-select
               v-model="group.filingType"
-            >
-              <option value="X">No Filing</option>
-              <option value="ExC">Expunge Conviction</option>
-              <option value="ExNC">Expunge Non-Conviction</option>
-              <option value="ExNCrim">Expunge Non-Criminal</option>
-              <option value="SC">Seal Conviction Under 25</option>
-              <option value="SCAdult">Seal Conviction Adult</option>
-              <option value="SDui">Seal DUI</option>
-              <option value="NegOp">Seal Neg Op</option>
-              <option value="StipExC">(Stipulated) Expunge Conviction</option>
-              <option value="StipExNC"
-                >(Stipulated) Expunge Non-Conviction</option
-              >
-              <option value="StipExNCrim"
-                >(Stipulated) Expunge Non-Criminal</option
-              >
-              <option value="StipSC"
-                >(Stipulated) Seal Conviction Under 25</option
-              >
-              <option value="StipSCAdult"
-                >(Stipulated) Seal Conviction Adult</option
-              >
-              <option value="StipSDui">(Stipulated) Seal DUI</option>
-              <option value="StipNegOp">(Stipulated) Seal Neg Op</option>
-            </select>
+              :allow-prior-law="settings.allowPriorLaw"
+            ></filing-type-select>
           </label>
         </div>
 
@@ -456,10 +409,9 @@ export default {
               />
             </label>
 
-            <label class="checkbox-inline">
-              <input v-model="group.isDismissed" type="checkbox" /><span>
-                Is Dismissed</span
-              >
+            <label class="edit-count__check">
+              <input v-model="group.isDismissed" type="checkbox" />
+              Is Dismissed
             </label>
           </div>
         </div>
@@ -468,7 +420,7 @@ export default {
 
         <div>
           <label for="vsc-title">
-            <span>Statue Title</span>
+            <span>Statute Title</span>
             <input
               id="vsc-title"
               class="form-control"
@@ -508,7 +460,7 @@ export default {
         <div>
           <button
             v-on:click="confirmDeleteCount($event, group.uid)"
-            class="btn btn-danger"
+            class="btn btn-outline-danger btn-sm"
           >
             Delete Count
           </button>

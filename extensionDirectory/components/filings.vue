@@ -7,19 +7,12 @@ import { nextTick, toRaw } from 'vue';
 import checkoutOffenseRow from './checkout-offense-row.vue';
 import docketCaption from './docket-caption.vue';
 import filingDatedCity from './filing-dated-city.vue';
-import filingFooter from './filing-footer.vue';
 import filingNav from './filing-nav.vue';
-import filingTypeHeading from './filing-type-heading.vue';
+import filingNotes from './filing-notes.vue';
 import noaBody from './filings/noa-body.vue';
 import feeWaiverBody from './filings/fee-waiver-body.vue';
 import feeWaiverAffidavitBody from './filings/fee-waiver-affidavit-body.vue';
-import expungeConvictionBody from './filings/expunge-conviction-body.vue';
-import expungeNonConvictionBody from './filings/expunge-non-conviction-body.vue';
-import expungeNonCrimeBody from './filings/expunge-non-crime-body.vue';
-import sealConvictionMinorBody from './filings/seal-conviction-minor-body.vue';
-import sealConvictionAdultBody from './filings/seal-conviction-adult-body.vue';
-import sealDuiBody from './filings/seal-dui-body.vue';
-import sealNegopBody from './filings/seal-negop-body.vue';
+import petitionBody from './filings/petition-body.vue';
 import { storeToRefs } from 'pinia';
 
 import {
@@ -32,20 +25,18 @@ import {
   detectChangesInChromeStorage,
   devLog,
   getError,
-  handleNewDocketNums,
   handlePrintMacro,
-  initAfterVue,
   initScrollDetection,
   initTextAreaAutoExpand,
   initSmoothScroll,
   linesBreaksFromArray,
   loadAll,
   lowercase,
-  makeFilingObject,
   maxDate,
   nl2br,
   openManagePage,
   openPetitionsPage,
+  pluralize,
   proSeFromRole,
   saveCounts,
   saveHtml,
@@ -60,6 +51,12 @@ import {
   uppercase,
 } from '../utils';
 
+import {
+  findType,
+  isFileable,
+  isStipulated,
+  petitionTypes,
+} from '../filing-types.mjs';
 import { useDataStore } from '../store.mjs';
 
 export default {
@@ -68,19 +65,12 @@ export default {
     checkoutOffenseRow,
     docketCaption,
     filingDatedCity,
-    filingFooter,
     filingNav,
-    filingTypeHeading,
+    filingNotes,
     noaBody,
     feeWaiverBody,
     feeWaiverAffidavitBody,
-    expungeConvictionBody,
-    expungeNonConvictionBody,
-    expungeNonCrimeBody,
-    sealConvictionMinorBody,
-    sealConvictionAdultBody,
-    sealDuiBody,
-    sealNegopBody,
+    petitionBody,
   },
   data() {
     return ({
@@ -97,24 +87,6 @@ export default {
     } = storeToRefs(useDataStore()));
   },
   watch: {
-    // Affects "consolidation" checkboxes in filings page header
-    // This watch ensures that "NoAs" checkbox IS checked when "Petitions" checkbox is checked
-    groupCounts: {
-      handler(value) {
-        if (value) {
-          this.settings.groupNoas = true;
-        }
-      },
-    },
-    // Affects "consolidation" checkboxes in filings page header
-    // This watch ensures that "Petitions" checkbox IS NOT checked when unchecking "NoAs" checkbox
-    groupNoas: {
-      handler(value) {
-        if (!value) {
-          this.settings.groupCounts = false;
-        }
-      },
-    },
     responses: {
       handler() {
         this.saveResponses();
@@ -161,9 +133,11 @@ export default {
   mounted() {
     devLog('App mounted!');
     this.loadAll();
-    detectChangesInChromeStorage(this, false);
+    detectChangesInChromeStorage(this);
     handlePrintMacro(this);
-    initAfterVue();
+    // these listen on the whole page, so once is enough
+    initTextAreaAutoExpand();
+    initSmoothScroll();
     //This is to make sure dynamically created table are unique across tab in order to avoid errors
     this.uniqueId = this._uid;
   },
@@ -172,8 +146,6 @@ export default {
       // call any vanilla js functions that need to run after vue is all done setting up.
       initScrollDetection();
       setInitialExpandForTextAreas();
-      initTextAreaAutoExpand();
-      initSmoothScroll();
     });
   },
   methods: {
@@ -186,154 +158,11 @@ export default {
     saveCounts: function () {
       saveCounts(toRaw(this.saved));
     },
-    handleNewDocketNums: handleNewDocketNums,
     loadAll: function (callback) {
       loadAll(this, callback);
     },
-
-    /**
-     * Creates the petition filings (including NOAs) from collected counts
-     *
-     * @param {Object} counts Count objects used to generate petitons
-     * @param {boolean} groupDockets Indicates whether to consolidate dockets into single petitons
-     */
-    createFilingsFromCounts: function (counts, groupDockets = true) {
-      return createFilingsFromCounts(this, counts, groupDockets);
-    },
-
-    /*
-     * Inserts an NOA each time the county changes in the array of filings.
-     * @param {object} filings      An array of filing objects that needs some NOAs added to it
-     * @param {string} countyName   The name of the county is needed by the fn() that creates the NOA
-     */
-    insertNOAsForEachCounty: function (filings) {
-      let lastCounty = '';
-      let filingsWithNOAs = [];
-
-      // loop over all the filings
-      for (let i = 0; i < filings.length; i++) {
-        const thisFiling = filings[i];
-        const currCounty = thisFiling.county;
-
-        // when the county changes, insert a NOA
-        if (lastCounty != currCounty) {
-          const docketCounts = filings
-            .filter((f) => f.county == currCounty)
-            .map((f) => f.counts)
-            .flat();
-          const noa = this.createNOAFiling(currCounty, docketCounts);
-          filingsWithNOAs.push(noa);
-
-          if (this.responses[noa.id + '-feeForm'] === undefined) {
-            this.responses[noa.id + '-feeForm'] = false;
-          } else if (this.responses[noa.id + '-feeForm']) {
-            const feeFiling = this.createFeeFiling(
-              thisFiling.county,
-              docketCounts
-            );
-            const feeFilingAffidavit = this.createFeeFilingAffidavit(
-              thisFiling.county,
-              docketCounts
-            );
-            filingsWithNOAs.push(feeFiling);
-            filingsWithNOAs.push(feeFilingAffidavit);
-          }
-
-          lastCounty = currCounty;
-        }
-
-        // always copy over the filings to new array
-        filingsWithNOAs.push(thisFiling);
-      }
-      return filingsWithNOAs;
-    },
-
-    /*
-     * Inserts an NOA each time the docket changes in the array of filings.
-     * @param {object[]} filings      An array of filing objects that needs some NOAs added to it
-     */
-    insertNOAsForEachDocket: function (filings) {
-      let lastDocketNum = '';
-      let filingsWithNOAs = [];
-
-      // sorted filings by docket
-      let sortedFilings = filings.sort((a, b) =>
-        a.docketNums[0].num > b.docketNums[0].num ? 1 : -1
-      );
-
-      // loop over all the sortedFilings
-      for (let i = 0; i < sortedFilings.length; i++) {
-        const thisFiling = sortedFilings[i];
-        const currDocketNum = thisFiling.docketNums[0].string;
-
-        // Conditionally insert a NOA at the beginning of each new string of docket petitions
-        if (lastDocketNum != currDocketNum) {
-          const docketCounts = sortedFilings
-            .map(function (f) {
-              if (
-                f.docketSheetNums.filter((n) => n.num == currDocketNum).length >
-                0
-              ) {
-                return f.counts;
-              } else {
-                return [];
-              }
-            })
-            .flat();
-          const noa = this.createNOAFiling(thisFiling.county, docketCounts);
-          filingsWithNOAs.push(noa);
-
-          if (this.responses[noa.id + '-feeForm'] === undefined) {
-            this.responses[noa.id + '-feeForm'] = false;
-          } else if (this.responses[noa.id + '-feeForm']) {
-            const feeFiling = this.createFeeFiling(
-              thisFiling.county,
-              docketCounts
-            );
-            const feeFilingAffidavit = this.createFeeFilingAffidavit(
-              thisFiling.county,
-              docketCounts
-            );
-            filingsWithNOAs.push(feeFiling);
-            filingsWithNOAs.push(feeFilingAffidavit);
-          }
-
-          lastDocketNum = currDocketNum;
-        }
-
-        // always copy over the filings to new array
-        filingsWithNOAs.push(thisFiling);
-      }
-      return filingsWithNOAs;
-    },
-
-    createResponseObjectForFiling: function (id) {
-      if (this.responses[id] === undefined) {
-        this.responses[id] = '';
-      }
-    },
-
-    /*
-     * Helper function to make a "Notice of Appearance" object that can be
-     * inserted into arrays of filings.
-     */
-    createNOAFiling: function (county, counts) {
-      return makeFilingObject(counts, 'NoA', county);
-    },
-    createFeeFiling: function (county, counts) {
-      return makeFilingObject(counts, 'feeWaiver', county);
-    },
-    createFeeFilingAffidavit: function (county, counts) {
-      return makeFilingObject(counts, 'feeWaiverAffidavit', county);
-    },
-    groupIneligibleCounts: function (counts) {
-      let ineligibleCounts = counts.filter((count) => count.filingType == 'X');
-      return ineligibleCounts;
-    },
-    groupNoAction: function (counts) {
-      let noActionCounts = counts.filter((count) => count.filingType == '');
-      return noActionCounts;
-    },
+    isFileable,
+    pluralize,
     newCount: function (event) {
       this.saved.counts.push({ description: 'New', filingType: '' });
     },
@@ -344,7 +173,7 @@ export default {
     linesBreaksFromArray: linesBreaksFromArray,
     openPetitionsPage: openPetitionsPage,
     addAndOpenManagePage: function () {
-      if (this.rawCounts.length == 0) {
+      if (this.saved.counts.length == 0) {
         this.newCount();
         this.saved['defName'] = 'New Petitioner';
       }
@@ -363,9 +192,6 @@ export default {
       });
     },
     confirmClearData: confirmClearData,
-    resetSettings: function (element) {
-      resetSettings(this, element);
-    },
     printDocument: function () {
       window.print();
     },
@@ -476,101 +302,40 @@ export default {
     },
     /* "Filings" include the Notice of Appearance (NoA) forms */
     filings: function () {
-      let shouldGroupCounts =
-        this.settings.groupCounts !== undefined
-          ? this.settings.groupCounts
-          : true;
-      return this.createFilingsFromCounts(this.rawCounts, shouldGroupCounts); //counts, groupCountsFromMultipleDockets=true
+      return createFilingsFromCounts(this.saved.counts, this.responses);
     },
     maxDate: maxDate,
     numCountsToExpungeOrSeal: function () {
-      return this.rawCounts.filter((count) => count.filingType !== 'X').length;
+      return this.saved.counts.filter((count) => isFileable(count.filingType))
+        .length;
     },
     numCountsNoAction: function () {
-      return this.rawCounts.filter((count) => count.filingType === 'X').length;
-    },
-    ineligible: function () {
-      return this.groupIneligibleCounts(this.rawCounts);
-    },
-    noAction: function () {
-      return this.groupNoAction(this.rawCounts);
-    },
-    numCountsIneligible: function () {
-      return this.ineligible.length;
+      return this.saved.counts.length - this.numCountsToExpungeOrSeal;
     },
     numCountsStipulated: function () {
-      let stipCount = 0;
-      this.rawCounts.forEach((element) => {
-        if (element.filingType.includes('Stip')) {
-          stipCount++;
-        }
-      });
-      return stipCount;
+      return this.saved.counts.filter((count) => isStipulated(count.filingType))
+        .length;
     },
-    countsExpungedNC: function () {
-      return this.rawCounts.filter(
-        (count) =>
-          count.filingType === 'ExNC' || count.filingType === 'StipExNC'
-      );
-    },
-    countsExpungedC: function () {
-      return this.rawCounts.filter(
-        (count) => count.filingType === 'ExC' || count.filingType === 'StipExC'
-      );
-    },
-    countsExpungedNCrim: function () {
-      return this.rawCounts.filter(
-        (count) =>
-          count.filingType === 'ExNCrim' || count.filingType === 'StipExNCrim'
-      );
-    },
-    countsSealC: function () {
-      return this.rawCounts.filter(
-        (count) => count.filingType === 'SC' || count.filingType === 'StipSC'
-      );
-    },
-    countsSealCAdult: function () {
-      return this.rawCounts.filter(
-        (count) =>
-          count.filingType === 'SCAdult' || count.filingType === 'StipSCAdult'
-      );
-    },
-    countsSealDui: function () {
-      return this.rawCounts.filter(
-        (count) =>
-          count.filingType === 'SDui' || count.filingType === 'StipSDui'
-      );
-    },
-    countsSealNegOp: function () {
-      return this.rawCounts.filter(
-        (count) =>
-          count.filingType === 'NegOp' || count.filingType === 'StipNegOp'
-      );
-    },
-    /* Checks the computed `filings` property to see how many unique dockets there are */
-    numDockets: function () {
-      const dockets = this.filings
-        .map((f) =>
-          f.filings
-            .map((f2) => f2.docketNums.map((d) => d.string).flat())
-            .flat()
-        )
-        .flat();
-      const uniqueDockets = dockets.reduce((acc, n) => {
-        if (!acc.includes(n)) {
-          acc.push(n);
-        }
-        return acc;
-      }, []);
-      return uniqueDockets.length;
+    /* The client checkout sheet: every count, under the petition drafted for it */
+    checkoutGroups: function () {
+      const counts = this.saved.counts;
+      return [
+        ...petitionTypes.map((type) => ({
+          heading: type.checkout,
+          counts: counts.filter(
+            (count) => findType(count.filingType)?.base === type.code
+          ),
+        })),
+        {
+          heading: 'NO ACTION TAKEN:',
+          counts: counts.filter((count) => !isFileable(count.filingType)),
+        },
+      ].filter((group) => group.counts.length > 0);
     },
     csvData: function () {
       csvData(this);
     },
     todayDate: todayDate,
-    rawCounts: function () {
-      return toRaw(this.saved.counts);
-    },
   },
   filters: {
     uppercase: uppercase,
@@ -581,7 +346,7 @@ export default {
 
 <template>
     <div
-        class="modal fade"
+        class="modal fade no-print"
         id="exampleModal"
         tabindex="-1"
         role="dialog"
@@ -601,96 +366,88 @@ export default {
                 <span aria-hidden="true">&times;</span>
               </button>
             </div>
-            <div class="modal-body">
-              <p>
-                <span class="modal-title">Attorney / Preparer Name:</span>
+            <div class="modal-body settings">
+              <label class="settings__field">
+                Attorney / Preparer Name
                 <input
-                  class="no-print"
+                  class="form-control"
                   id="attorneyName"
                   v-model="settings['attorney']"
                   placeholder="Attorney Name"
                 />
-              </p>
-              <p>
-                <span class="modal-title">Address:</span>
+              </label>
+              <label class="settings__field">
+                Address
                 <textarea
-                  class="no-print"
+                  class="form-control"
                   v-model="settings['attorneyAddress']"
                   placeholder="Attorney Address"
                 ></textarea>
-              </p>
-              <p>
-                <span class="modal-title">Phone:</span>
+              </label>
+              <label class="settings__field">
+                Phone
                 <input
-                  class="no-print"
+                  class="form-control"
                   id="attorneyPhone"
                   v-model="settings['attorneyPhone']"
                   placeholder="Attorney Phone Number"
                 />
-              </p>
-              <label class="card-header__select">
-                <p>
-                  <label class="card-header__select roleSelect">
-                    <span class="modal-title">Preparer Role:</span>
-                    <select
-                      class="form-control form-control-sm selectpicker"
-                      v-model="settings.role"
-                    >
-                      <option value="AttyConsult">
-                        Attorney: Consult only with no appearance
-                      </option>
-                      <option value="AttyAppear">
-                        Attorney: Appearance to be entered
-                      </option>
-                      <option value="AdminAssist">
-                        Administrative assistance only
-                      </option>
-                      <option value="StateAtty">
-                        State's Attorney or AG Preparer
-                      </option>
-                    </select>
-                  </label>
-                </p>
-                <p>
-                  <label class="modal-vla-check">
-                    <span class="modal-title">VLA Logo & Footer:</span>
-                    <input type="checkbox" v-model="settings.forVla" />
-                  </label>
-                  <label class="modal-vla-check">
-                    <span class="modal-title">Alternative Logo URL:</span>
-                    <input
-                        class="no-print footer__input"
-                        v-model="settings['logoUrl']"
-                        placeholder=""
-                    />
-                  </label>
-                </p>
               </label>
-              <div class="custom-footer-block" v-if="!settings.forVla">
-                <span class="modal-title">Custom Footer:</span>
+              <label class="settings__field">
+                Preparer Role
+                <select
+                  class="form-control selectpicker"
+                  v-model="settings.role"
+                >
+                  <option value="AttyConsult">
+                    Attorney: Consult only with no appearance
+                  </option>
+                  <option value="AttyAppear">
+                    Attorney: Appearance to be entered
+                  </option>
+                  <option value="AdminAssist">
+                    Administrative assistance only
+                  </option>
+                  <option value="StateAtty">
+                    State's Attorney or AG Preparer
+                  </option>
+                </select>
+              </label>
+              <label class="settings__check">
+                <input type="checkbox" v-model="settings.forVla" />
+                VLA Logo &amp; Footer
+              </label>
+              <label class="settings__field" v-if="!settings.forVla">
+                Custom Footer
                 <input
-                  class="no-print footer__input"
+                  class="form-control"
                   v-model="settings['footer1']"
                   placeholder="- Code for BTV -"
                 />
                 <input
-                  class="no-print footer__input"
+                  class="form-control"
                   v-model="settings['footer2']"
                   placeholder="- Code for BTV -"
                 />
-              </div>
-              <div class="consolidate-options" v-if="numDockets > 1">
-                <span><b>Consolidate by county: </b></span>
-                <label>
-                  NoA
-                  <input type="checkbox" v-model="settings.groupNoas" />
+              </label>
+              <label class="settings__field">
+                Alternative Logo URL
+                <input
+                  class="form-control"
+                  v-model="settings['logoUrl']"
+                  placeholder="https://"
+                />
+              </label>
+              <div class="prior-law-option">
+                <label class="settings__check">
+                  <input type="checkbox" v-model="settings.allowPriorLaw" />
+                  Offer prior-law expungement
                 </label>
-                <label>
-                  <span
-                    >Petitions
-                    <input type="checkbox" v-model="settings.groupCounts"
-                  /></span>
-                </label>
+                <p>
+                  Adds petitions to expunge under the law as it read before July
+                  1, 2025. Leave this off unless you are prepared to argue that
+                  the prior law still applies to your client.
+                </p>
               </div>
             </div>
             <div class="modal-footer">
@@ -713,26 +470,14 @@ export default {
           <div class="header-bar">
             <h1 v-if="petitioner.name" >Filings for {{petitioner.name}}</h1>
             <div class="header-bar__controls">
-              <div v-if="numDockets >= 1 && proSeFromRole(settings.role)">
-                <span
-                  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b
-                    >E-mail Consent:
-                  </b></span
-                >
-                <label>
-                  <input type="checkbox" v-model="settings.emailConsent" />
-                </label>
-              </div>
-              <div v-if="notarizableFilings(filings)">
-                <span
-                  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b
-                    >Fee Affidavits Required:
-                  </b></span
-                >
-                <label>
-                  <input type="checkbox" v-model="settings.affidavitRequired" />
-                </label>
-              </div>
+              <label v-if="filings.length > 0 && proSeFromRole(settings.role)">
+                <input type="checkbox" v-model="settings.emailConsent" />
+                E-mail Consent
+              </label>
+              <label v-if="notarizableFilings(filings)">
+                <input type="checkbox" v-model="settings.affidavitRequired" />
+                Fee Affidavits Required
+              </label>
               <button
                 v-on:click="printDocument"
                 class="btn btn-primary no-print"
@@ -757,7 +502,7 @@ export default {
           </div>
         </div>
 
-        <filing-nav v-bind="{'filings':filings, 'settings':settings}"></filing-nav>
+        <filing-nav :filings="filings"></filing-nav>
 
         <!-- Cover letter & checkout sheet wrapper -->
         <table class="extra-pages">
@@ -780,8 +525,8 @@ export default {
                     <div class="document-meta-data no-print">
                       <p class="document-meta-data__title">Cover Letter</p>
                       <p class="document-meta-data__body">
-                        {{numCountsToExpungeOrSeal}} counts to file,
-                        {{numCountsNoAction}} counts with no action taken
+                        {{pluralize('count', numCountsToExpungeOrSeal)}} to file,
+                        {{pluralize('count', numCountsNoAction)}} with no action taken
                       </p>
                     </div>
                     <div class="filing-document">
@@ -801,7 +546,8 @@ export default {
                           <img
                             v-else
                             class="generic-logo"
-                            src="images/icon_128.png"
+                            src="images/letterhead.svg"
+                            alt="ExpungeVT"
                           />
                           <div class="atty-block">
                             <p
@@ -855,7 +601,7 @@ export default {
                           >
                             <li>
                               {{numWithoutNOAs(group.filings)}}
-                              <span v-if="group.filings.length > 2"
+                              <span v-if="numWithoutNOAs(group.filings) > 1"
                                 >petitions</span
                               ><span v-else>petition</span> for {{group.county}}
                               County<span
@@ -893,23 +639,23 @@ export default {
                         ></textarea>
                         <p
                           class="no-visible"
-                          v-html="settings['customNote']"
+                          v-html="nl2br(settings['customNote'])"
                         ></p>
                         <p
                           v-if="settings.role == 'AttyConsult'"
-                          v-html="roleCoverLetterText['attyConsult']"
+                          v-text="roleCoverLetterText['attyConsult']"
                         ></p>
                         <p
                           v-if="settings.role == 'AttyAppear'"
-                          v-html="roleCoverLetterText['attyAppear']"
+                          v-text="roleCoverLetterText['attyAppear']"
                         ></p>
                         <p
                           v-if="settings.role == 'AdminAssist'"
-                          v-html="roleCoverLetterText['adminAssist']"
+                          v-text="roleCoverLetterText['adminAssist']"
                         ></p>
                         <p
                           v-if="settings.role == 'StateAtty'"
-                          v-html="roleCoverLetterText['stateAssist']"
+                          v-text="roleCoverLetterText['stateAssist']"
                         ></p>
                         <p>
                           Please feel free to get in touch if you have any
@@ -926,8 +672,8 @@ export default {
                     <div class="document-meta-data no-print">
                       <p class="document-meta-data__title">Checkout Sheet</p>
                       <p class="document-meta-data__body">
-                        {{numCountsToExpungeOrSeal}} counts to file,
-                        {{numCountsNoAction}} counts with no action taken
+                        {{pluralize('count', numCountsToExpungeOrSeal)}} to file,
+                        {{pluralize('count', numCountsNoAction)}} with no action taken
                       </p>
                     </div>
                     <div class="filing-document">
@@ -953,123 +699,38 @@ export default {
                               <span
                                 ><i class="fas fa-handshake"></i>&nbsp;</span
                               >
-                              <span v-html="stipDef" />
+                              <span v-text="stipDef" />
                             </p>
                           </div>
                         </div>
                         <dl>
                           <table class="table summary-table">
-                            <col width="300" />
-                            <thead class="">
-                              <th scope="col">Desc.</th>
-                              <th scope="col" colspan="1">Disposition</th>
-                              <th scope="col">Docket #</th>
+                            <colgroup>
+                              <col width="300" />
+                            </colgroup>
+                            <thead>
+                              <tr>
+                                <th scope="col">Desc.</th>
+                                <th scope="col">Disposition</th>
+                                <th scope="col">Docket #</th>
+                              </tr>
                             </thead>
                             <tbody>
-                              <th
-                                scope="col"
-                                colspan="3"
-                                v-if="countsExpungedC.length > 0"
+                              <template
+                                v-for="group in checkoutGroups"
+                                :key="group.heading"
                               >
-                                CONVICTION petitions drafted:
-                              </th>
-                              <checkout-offense-row
-                                v-if="countsExpungedC.length > 0"
-                                v-bind:key="countsExpungedC + uniqueId + idx"
-                                v-for="(filing, idx) in countsExpungedC"
-                                v-bind:filing="filing"
-                              ></checkout-offense-row>
-                              <th
-                                scope="col"
-                                colspan="3"
-                                v-if="countsExpungedNC.length > 0"
-                              >
-                                NON-CONVICTION petitions drafted:
-                              </th>
-                              <checkout-offense-row
-                                v-if="countsExpungedNC.length > 0"
-                                v-bind:key="countsExpungedNC + uniqueId + idx"
-                                v-for="(filing, idx) in countsExpungedNC"
-                                v-bind:filing="filing"
-                              ></checkout-offense-row>
-                              <th
-                                scope="col"
-                                colspan="3"
-                                v-if="countsExpungedNCrim.length > 0"
-                              >
-                                NON-CRIME petitions drafted:
-                              </th>
-                              <checkout-offense-row
-                                v-if="countsExpungedNCrim.length > 0"
-                                v-bind:key="countsExpungedNCrim + uniqueId + idx"
-                                v-for="(filing, idx) in countsExpungedNCrim"
-                                v-bind:filing="filing"
-                              ></checkout-offense-row>
-                              <th
-                                scope="col"
-                                colspan="3"
-                                v-if="countsSealC.length > 0"
-                              >
-                                SEALED petitions drafted for offenses from under age of 25:
-                              </th>
-                              <checkout-offense-row
-                                v-if="countsSealC.length > 0"
-                                v-bind:key="countsSealC + uniqueId + idx"
-                                v-for="(filing, idx) in countsSealC"
-                                v-bind:filing="filing"
-                              ></checkout-offense-row>
-                              <th
-                                scope="col"
-                                colspan="3"
-                                v-if="countsSealCAdult.length > 0"
-                              >
-                                SEALED petitions drafted for offenses from age 25 or over:
-                              </th>
-                              <checkout-offense-row
-                                v-if="countsSealCAdult.length > 0"
-                                v-bind:key="countsSealCAdult + uniqueId + idx"
-                                v-for="(filing, idx) in countsSealCAdult"
-                                v-bind:filing="filing"
-                              ></checkout-offense-row>
-                              <th
-                                scope="col"
-                                colspan="3"
-                                v-if="countsSealDui.length > 0"
-                              >
-                                SEALED DUI petitions drafted:
-                              </th>
-                              <checkout-offense-row
-                                v-if="countsSealDui.length > 0"
-                                v-bind:key="countsSealDui + uniqueId + idx"
-                                v-for="(filing, idx) in countsSealDui"
-                                v-bind:filing="filing"
-                              ></checkout-offense-row>
-                              <th
-                                scope="col"
-                                colspan="3"
-                                v-if="countsSealNegOp.length > 0"
-                              >
-                                SEALED Negligent Operation petitions drafted:
-                              </th>
-                              <checkout-offense-row
-                                v-if="countsSealNegOp.length > 0"
-                                v-bind:key="countsSealNegOp + uniqueId + idx"
-                                v-for="(filing, idx) in countsSealNegOp"
-                                v-bind:filing="filing"
-                              ></checkout-offense-row>
-                              <th
-                                scope="col"
-                                colspan="3"
-                                v-if="ineligible.length > 0"
-                              >
-                                NO ACTION TAKEN:
-                              </th>
-                              <checkout-offense-row
-                                v-if="this.numCountsIneligible > 0"
-                                v-bind:key="ineligible + uniqueId + idx"
-                                v-for="(filing, idx) in ineligible"
-                                v-bind:filing="filing"
-                              ></checkout-offense-row>
+                                <tr class="summary-table__heading">
+                                  <th scope="col" colspan="3">
+                                    {{group.heading}}
+                                  </th>
+                                </tr>
+                                <checkout-offense-row
+                                  v-for="count in group.counts"
+                                  :key="count.uid"
+                                  :filing="count"
+                                ></checkout-offense-row>
+                              </template>
                             </tbody>
                           </table>
                         </dl>
@@ -1081,11 +742,11 @@ export default {
               </td>
             </tr>
           </tbody>
-          <!-- <tfoot class="footer-space">
+          <tfoot class="footer-space">
             <tr>
               <td>&nbsp;</td>
             </tr>
-          </tfoot> -->
+          </tfoot>
         </table>
         <!-- Cover letter & checkout sheet wrapper -->
 
@@ -1102,12 +763,18 @@ export default {
                     v-bind:id="filing.id"
                   >
                     <div class="document-meta-data no-print">
-                      <p class="document-meta-data__title">{{filing.title}}</p>
+                      <p class="document-meta-data__title">{{filing.label}}</p>
                       <p class="document-meta-data__body">
-                        {{group.county}}, {{filing.numCountsString}},
-                        {{filing.numDocketsString}}
+                        {{group.county}}, {{filing.docketNum}}, {{filing.numCountsString}}
                       </p>
                     </div>
+                    <filing-notes
+                      v-if="isFileable(filing.type)"
+                      :filing="filing"
+                      :dob="petitioner.dob"
+                      :all-counts="saved.counts"
+                      :role="settings.role"
+                    ></filing-notes>
                     <div class="filing-document">
                       <div class="filing-header">
                         <div class="filing-header__title">State Of Vermont</div>
@@ -1127,15 +794,11 @@ export default {
                               Criminal Division
                             </p>
 
-                            <p
-                              v-for="(docketNum, index) in filing.docketNums"
-                              :key="index"
-                              class="docket-number__numbers"
-                            >
+                            <p class="docket-number__numbers">
                               <span class="docket-number__label"
                                 >Case No.&nbsp;</span
                               ><span class="docket-number__number"
-                                >{{handleNewDocketNums(docketNum.string)}}</span
+                                >{{filing.caseNum}}</span
                               >
                             </p>
                           </div>
@@ -1240,69 +903,25 @@ export default {
 
                       <!-- Fee waiver affidavit -->
                       <fee-waiver-affidavit-body
-                        v-if="filing.type == 'feeWaiverAffidavit' && !responses[filing.id +'-feeForm']"
+                        v-if="filing.type == 'feeWaiverAffidavit'"
                         :filing="filing"
                         :petitioner="petitioner"
                       ></fee-waiver-affidavit-body>
 
-                      <!-- (Stipulated) Petiton To Expunge Conviction -->
-                      <expunge-conviction-body
-                        v-if="filing.type == 'ExC' || filing.type == 'StipExC'"
+                      <!-- Every petition -->
+                      <petition-body
+                        v-if="isFileable(filing.type)"
                         :filing="filing"
                         :petitioner="petitioner"
-                      ></expunge-conviction-body>
-
-                      <!-- (Stipulated) Petiton To Expunge Non Conviction -->
-                      <expunge-non-conviction-body
-                        v-if="filing.type == 'ExNC' || filing.type == 'StipExNC'"
-                        :filing="filing"
-                        :petitioner="petitioner"
-                      ></expunge-non-conviction-body>
-
-                      <!-- (Stipulated) Petiton To Expunge Non-Crime -->
-                      <expunge-non-crime-body
-                        v-if="filing.type == 'ExNCrim' || filing.type == 'StipExNCrim'"
-                        :filing="filing"
-                        :petitioner="petitioner"
-                      ></expunge-non-crime-body>
-
-                      <!--Petiton To Seal Conviction Minor-->
-                      <seal-conviction-minor-body
-                        v-if="filing.type == 'SC' || filing.type == 'StipSC'"
-                        :filing="filing"
-                        :petitioner="petitioner"
-                      ></seal-conviction-minor-body>
-
-                      <!--Petiton To Seal Conviction ADULT-->
-                      <seal-conviction-adult-body
-                        v-if="filing.type == 'SCAdult' || filing.type == 'StipSCAdult'"
-                        :filing="filing"
-                        :petitioner="petitioner"
-                      ></seal-conviction-adult-body>
-
-                      <!-- (Stipulated) Petiton To Seal DUI Conviction -->
-                      <seal-dui-body
-                        v-if="filing.type == 'SDui' || filing.type == 'StipSDui'"
-                        :filing="filing"
-                        :petitioner="petitioner"
-                      ></seal-dui-body>
-
-                      <!-- (Stipulated) Petiton To Seal Negligent Operation Conviction -->
-                      <seal-negop-body
-                        v-if="filing.type == 'NegOp' || filing.type == 'StipNegOp'"
-                        :filing="filing"
-                        :petitioner="petitioner"
-                      ></seal-negop-body>
+                      ></petition-body>
 
                       <!-- End Unique Portion of Filings -->
 
-                      <div
-                        v-if="filing.type != 'NoA' && filing.type != 'feeWaiver'"
-                      >
+                      <div v-if="filing.type == 'feeWaiverAffidavit'">
                         <div class="filing-body__response">
                           <p
                             class="no-visible"
-                            v-html="nl2br(responses[filing.id])"
+                            v-html="nl2br(responses[filing.id] || '')"
                           ></p>
                           <textarea
                             class="no-print"
@@ -1313,9 +932,7 @@ export default {
                       </div>
 
                       <!-- Begin generic footer -->
-                      <div
-                        v-if="filing.type != 'NoA' && filing.type != 'feeWaiverAffidavit'"
-                      >
+                      <div v-if="filing.type == 'feeWaiver'">
                         <div class="filing-closing">
                           <p class="filing-closing__salutation">
                             Respectfully requested,
@@ -1346,11 +963,6 @@ export default {
                               <p>Date</p>
                             </div>
                           </div>
-
-                          <filing-footer
-                            v-bind:type="filing.type"
-                            v-bind:stipulated="filing.isStipulated"
-                          ></filing-footer>
                         </div>
                       </div>
                         <div class="filing-closing" v-if="filing.type == 'NoA'">
@@ -1372,12 +984,21 @@ export default {
                                     Petitioner's Address &amp; Phone Number:
                                   </p>
                                   <p
+                                    v-if="petitioner.address"
                                     class="filing-closing__petitioner-address"
                                     v-html="petitioner.address"
                                   ></p>
+                                  <p v-else>
+                                    Address:
+                                    <span
+                                      class="blank-line blank-line--long"
+                                    ></span>
+                                  </p>
                                   <p class="filing-closing__phone">
                                     Phone:
-                                    <span class="no-visible"
+                                    <span
+                                      class="no-visible"
+                                      :class="{ 'blank-line': !responses['phone'] }"
                                       >{{responses['phone']}}</span
                                     >
                                     <input
@@ -1468,19 +1089,15 @@ export default {
                       <!-- End generic footer -->
                     </div>
                   </article>
-
-                  <article class="spacer-page no-visible"></article>
                 </section>
               </td>
             </tr>
           </tbody>
-          <!-- <tfoot class="footer-space">
+          <tfoot class="footer-space">
             <tr>
-              <td>
-                <p class="footer-space__vertical-spacer">&nbsp;</p>
-              </td>
+              <td>&nbsp;</td>
             </tr>
-          </tfoot> -->
+          </tfoot>
         </table>
         <!-- End petition wrapper -->
 
@@ -1504,15 +1121,15 @@ export default {
               type for at least one of the loaded counts.</span
             ><span v-else
               >Please navigate to
-              <a href="https://secure.vermont.gov/vtcdas/user"
-                >VT Courts Online</a
+              <a href="https://portal.vtcourts.gov/Portal"
+                >the Vermont Judiciary Public Portal</a
               >
-              and open the Expunge VT extension to begin a new session.</span
+              and open the ExpungeVT extension to begin a new session.</span
             >
           </p>
           <p class="alert alert-warning">
             You may want to visit the add/edit counts section to add counts or
-            check for errors.
+            check for errors.<br />
             <button
               v-on:click="addAndOpenManagePage"
               class="edit-counts btn btn-primary"

@@ -1,27 +1,12 @@
 <script>
-import { countyCodeFromCounty } from '../utils';
+import { isStipulated } from '../filing-types.mjs';
+import { caseNumber, dateFormatSimple } from '../utils';
 
 export default {
   methods: {
-    isStipulated: function (filingType) {
-      return (
-        filingType == "StipExC" ||
-        filingType == "StipExNC" ||
-        filingType == "StipExNCrim" ||
-        filingType == "StipSC" ||
-        filingType == "StipSCAdult" ||
-        filingType == "StipSDui" ||
-        filingType == "StipNegOp"
-      );
-    },
-    dateFormatSimple: function (value) {
-      if (!value) return "";
-      return dayjs(value).format("MM/DD/YYYY");
-    },
-    toCountyCode: function (value) {
-      if (!value) return "";
-      return countyCodeFromCounty(value);
-    },
+    caseNumber,
+    dateFormatSimple,
+    isStipulated,
   },
   props: ["filing"],
 };
@@ -44,6 +29,6 @@ export default {
       </div>
     </td>
     <td>{{filing.offenseDisposition}}</td>
-    <td>{{filing.docketNum}} {{toCountyCode(filing.county)}}</td>
+    <td>{{caseNumber(filing)}}</td>
   </tr>
 </template>
