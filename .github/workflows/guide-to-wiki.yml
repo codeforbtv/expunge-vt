@@ -1,0 +1,29 @@
+# Copies guide/ to the Wiki tab whenever it changes on master. See ../guide-to-wiki.mjs.
+name: Copy the guide to the wiki
+
+on:
+  push:
+    branches: [master]
+    paths: ['guide/**', '.github/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write # the wiki counts as part of the repo's contents
+
+concurrency: guide-to-wiki
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" repo
+          git clone --depth 1 "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.wiki.git" wiki
+          node repo/.github/guide-to-wiki.mjs repo/guide wiki
+          cd wiki
+          git add --all
+          if git diff --cached --quiet; then echo 'Nothing changed'; exit; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Copy the guide from master'
+          git push

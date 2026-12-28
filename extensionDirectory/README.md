@@ -94,7 +94,7 @@ Before releasing, remove `version_name` and bump the version as described below.
 
 **Google's review can take a long time.** [Most take a few days, but some take a few weeks](https://developer.chrome.com/docs/webstore/review-process), and it's slower when a release asks for a new permission or changes a lot of code. So:
 
-* Submit well before a clinic needs it.
+* Submit well before anyone needs it.
 * Avoid new permissions. Besides the wait, [some turn the extension off for each user until they accept](https://developer.chrome.com/docs/extensions/develop/concepts/permission-warnings).
 * Put what you can in [the guide](#the-guide) and [the online file](#the-online-file). They're read from GitHub, so a change there is live in minutes and never waits for the store.
 
@@ -142,7 +142,7 @@ The Guide button shows the Markdown files in [`guide/`](../guide/README.md). The
 * Every version from 6.0 on shows the same guide. If something needs a newer version, say which.
 * Take pictures from the practice dockets, never a real case.
 * Each release includes a copy, shown when GitHub can't be reached.
-* The same pages are on [the project's website](https://codeforbtv.github.io/expunge-vt/guide/).
+* The same pages are on [the project's website](https://codeforbtv.github.io/expunge-vt/guide/) and [the wiki](https://github.com/codeforbtv/expunge-vt/wiki). GitHub updates both by itself. Don't edit the wiki, because [the next update](../.github/workflows/guide-to-wiki.yml) replaces it.
 
 ## The online file
 
