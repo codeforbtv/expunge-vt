@@ -117,7 +117,7 @@ const pictures = [
   ),
 ];
 
-const browser = await puppeteer.launch({ headless: 'new' });
+const browser = await puppeteer.launch({ headless: true });
 const page = await browser.newPage();
 for (const { to, width, height, html } of pictures) {
   await page.setViewport({ width, height });

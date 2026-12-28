@@ -1,7 +1,13 @@
 const vuePlugin = require("esbuild-plugin-vue3")
 const esbuild = require('esbuild');
 const exec = require('child_process').exec;
-const { copyFileSync, cpSync } = require('fs');
+const { copyFileSync, cpSync, mkdirSync, readdirSync, rmSync } = require('fs');
+
+// Start clean, so a file that was renamed or deleted doesn't ship. The packages stay, because they're slow to get.
+mkdirSync('build', { recursive: true });
+for (const file of readdirSync('build')) {
+    if (file !== 'node_modules') rmSync(`build/${file}`, { recursive: true });
+}
 
 esbuild.build({
     entryPoints: ['background.js', 'store.mjs', 'index.js', 'manage-counts.js', 'payload.js', 'filings.js', 'saveFile.js', 'guide.js'],

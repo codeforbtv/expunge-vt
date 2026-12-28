@@ -132,7 +132,7 @@ describe('petitions', () => {
   it('prints and keeps what is typed on a petition', async () => {
     await petitionsFor({ counts: [count()] });
     const box = petition('SCAdult');
-    await page.click(`${box} .count-item__textarea`, { clickCount: 3 });
+    await page.click(`${box} .count-item__textarea`, { count: 3 });
     await page.keyboard.type('PETIT LARCENY');
     await page.type(`${box} li > .write-in textarea`, 'Steady work since 2020.');
     const shown = await printed(page, box);

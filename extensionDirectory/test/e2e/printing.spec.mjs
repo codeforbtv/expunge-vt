@@ -20,7 +20,7 @@ describe('what goes at the edges of a printed page', () => {
     const page = await openPage('filings.html');
     await page.waitForFunction(() => document.body.textContent.includes('Court phone number'), { polling: 50 });
     const print = async (displayHeaderFooter) => {
-      const pdf = await page.pdf({ preferCSSPageSize: true, displayHeaderFooter });
+      const pdf = Buffer.from(await page.pdf({ preferCSSPageSize: true, displayHeaderFooter }));
       return pdf.toString('latin1').replace(/\/(CreationDate|ModDate) \([^)]*\)/g, '');
     };
     expect((await print(true)) === (await print(false)), 'the same printout').to.equal(true);
@@ -30,7 +30,7 @@ describe('what goes at the edges of a printed page', () => {
     await saveCase({ counts: [count] });
     const page = await openPage('filings.html');
     const last = '.all-filings section:last-child .page:last-child';
-    const pages = async () => (await page.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type \/Page\b/g).length;
+    const pages = async () => Buffer.from(await page.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type \/Page\b/g).length;
     await page.$eval(last, (el) => el.insertAdjacentHTML('beforeend', '<div id="more"></div>'));
     await page.addStyleTag({ content: `.as-before ${last} { height: auto !important; }` });
     for (const inches of [0, 3.3, 3.4, 3.5, 6, 12.7, 12.8]) {

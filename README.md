@@ -53,7 +53,7 @@ If you are a programmer and are interested in how the extension works, it's easy
 
 1. Open [chrome://extensions/](chrome://extensions/) on your chrome browser.
 
-1. Use NVM install or similar app to ensure you are using node 19.2.0.
+1. Use NVM install or similar app to ensure you are using node 22.12 or newer.
 
 1. cd into extension directory, and run the following:
    - npm install

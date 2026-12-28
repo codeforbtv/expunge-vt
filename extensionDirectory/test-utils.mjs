@@ -20,7 +20,8 @@ const viewPetitions = '::-p-text(View Petitions)';
 
 export async function setup(args = []) {
     global.browser = await puppeteer.launch({
-        headless: 'new',
+        headless: true,
+        enableExtensions: true,
         args: [
             `--disable-extensions-except=${extensionDir}`,
             `--load-extension=${extensionDir}`,
@@ -33,10 +34,6 @@ export async function setup(args = []) {
     );
 
     global.url = extension.url().match(/([^\/]*\/){1,3}/)[0];
-
-    // Puppeteer 20 numbers the messages to each page separately, so a late error from a page that just
-    // closed can be taken for the browser's. Start the browser's own numbers past any page's.
-    await Promise.all(Array.from({ length: 3000 }, () => global.browser.version()));
 }
 
 export async function teardown() {

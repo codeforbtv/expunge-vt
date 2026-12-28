@@ -35,7 +35,7 @@ npm run check-dockets -- ../sampleDocketHTML/unchecked/*.html
 node ./node_modules/mocha/bin/mocha.js --require mocha-fixtures.mjs --config .mocharc.js test/e2e/html-sample.spec.mjs --grep "checkbox"
 ```
 
-- Node **19.2.0** is the expected version (per README).
+- Node **22.12 or newer** (per README).
 - There is **no watch mode** — `build:watch` is a TODO stub. Re-run `npm run build` after each change, then click reload on the extension card at `chrome://extensions`.
 - To load in Chrome: `chrome://extensions` → Developer mode → **Load unpacked** → select `extensionDirectory/build/`.
 
@@ -43,7 +43,7 @@ node ./node_modules/mocha/bin/mocha.js --require mocha-fixtures.mjs --config .mo
 
 - The real bundler is **esbuild**, configured inline in [build.js](extensionDirectory/build.js). `webpack.config.js` is legacy/unused — ignore it.
 - Entry points bundled: `background.js`, `store.mjs`, `index.js`, `manage-counts.js`, `payload.js`, `filings.js`, `saveFile.js`, `guide.js`.
-- After `static/`, it writes the practice dockets ([practice/pages.mjs](extensionDirectory/practice/pages.mjs)), then copies [guide/](guide/) and `package-lock.json`, so the packages that ship are the versions in the lock file.
+- It empties `build/` first, except `node_modules`. After `static/`, it writes the practice dockets ([practice/pages.mjs](extensionDirectory/practice/pages.mjs)), then copies [guide/](guide/) and `package-lock.json`, so the packages that ship are the versions in the lock file.
 - Source of truth vs. generated output:
   - Edit source in `extensionDirectory/` and static assets (manifest, `*.html`, images) in [extensionDirectory/static/](extensionDirectory/static/).
   - **Never edit `extensionDirectory/build/`** — it is regenerated on every build (esbuild bundles + `static/` is copied in).
